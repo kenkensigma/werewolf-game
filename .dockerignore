@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.gitignore
+.env
+**/.env
+.vitest-cache
+**/.vitest-cache
+*.md
+*.docx
+*.tmp
+start-online.bat
+create_game_guide_docx.py

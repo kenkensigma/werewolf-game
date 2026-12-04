@@ -1,103 +1,79 @@
-# Deploy Werewolf ke Render (1 Service, Free)
+# Deploy Werewolf (gratis, tanpa kartu kredit)
 
-Game ini sudah dibuat supaya backend dan frontend jalan di **satu server**:
+Game ini jalan di **satu server**: backend menyajikan `frontend/dist`, Socket.IO, `/health`, dan `/api/ice-servers` dari port yang sama. Tidak perlu Vercel dan tidak perlu split repo.
 
-- `backend/src/index.js` menyajikan `frontend/dist` (hasil build React)
-- Socket.IO, `/health`, dan `/api/ice-servers` ada di port yang sama
-- Frontend memakai `window.location.origin`, jadi tidak perlu `VITE_BACKEND_URL`
+Render sekarang meminta kartu untuk verifikasi, jadi panduan ini diprioritaskan ke host yang tidak meminta kartu.
 
-Artinya cukup satu Web Service di Render, tanpa Vercel dan tanpa split repo.
+## Opsi 1: Back4App Containers (disarankan, tanpa kartu)
 
-## File yang sudah disiapkan
+Back4App Containers punya free tier, deploy langsung dari GitHub, dan build memakai Dockerfile yang sudah disiapkan.
 
+### File yang dipakai
 | File | Fungsi |
 | --- | --- |
-| `render.yaml` | Blueprint Render: build, start, health check, region Singapore, plan free |
-| `.node-version` | Pin Node 24.21.0 (Vite 8 butuh Node >= 22.12) |
-| `package.json` (root) | Script `build` dan `start` yang dipakai Render |
+| `Dockerfile` | Build frontend lalu jalankan backend yang menyajikan hasil build |
+| `.dockerignore` | Supaya `node_modules` Windows dan file besar tidak ikut terkirim |
+| `render.yaml` | Konfigurasi cadangan kalau nanti pakai Render |
 
-Perintah yang dijalankan Render:
-
-```bash
-# Build
-npm run build        # install backend + frontend, lalu vite build
-
-# Start
-npm start            # node backend/src/index.js, PORT dari Render
-```
-
-## Cara deploy (Blueprint, disarankan)
-
-1. Commit dan push file baru ke GitHub:
+### Langkah deploy
+1. Push file baru ke GitHub:
    ```bash
-   git add render.yaml .node-version package.json
-   git commit -m "chore: add Render single-service deploy config"
+   git add Dockerfile .dockerignore DEPLOY.md
+   git commit -m "chore: add Docker deploy config"
    git push origin main
    ```
-2. Buka [dashboard.render.com](https://dashboard.render.com) lalu **New +** > **Blueprint**.
-3. Pilih repo `kenkensigma/werewolf-game`. Render akan membaca `render.yaml`.
-4. Klik **Apply** / **Create Resources**. Build pertama sekitar 2 sampai 4 menit.
-5. Setelah status **Live**, buka:
-   - `https://<nama-service>.onrender.com/health` harus menampilkan `{"status":"ok"}`
-   - `https://<nama-service>.onrender.com/` harus menampilkan halaman utama game
+2. Buka [back4app.com](https://www.back4app.com), daftar dengan GitHub atau Google. Free tier tidak meminta kartu.
+3. Masuk menu **Containers**, hubungkan akun GitHub, lalu pilih repo `kenkensigma/werewolf-game`.
+4. Isi form deploy:
+   - App name: `werewolf-game`
+   - Branch: `main`
+   - Root directory: kosongkan
+   - Dockerfile path: `Dockerfile`
+   - Port: biarkan default, aplikasi membaca `PORT` dari platform
+5. Klik **Create App** dan tunggu build selesai (sekitar 1 sampai 3 menit).
+6. Buka URL yang diberikan, bentuknya seperti `https://werewolf-game-xxxx.b4a.app`.
+7. Cek `https://domain-kamu/health` harus menampilkan `{"status":"ok"}`.
 
-Kalau nama `werewolf-game` sudah dipakai workspace lain, Render akan menambah akhiran acak. Bisa juga ganti `name:` di `render.yaml` sebelum push.
+### Catatan free tier Back4App
+- RAM kecil (sekitar 256 MB) dan CPU dibatasi. Cukup untuk beberapa room, jangan puluhan room sekaligus.
+- Container bisa berhenti saat idle. Buka pertama kali setelah lama tidak dipakai bisa lambat.
+- Room disimpan di memori, jadi restart menghapus room.
+- Kalau saat daftar tetap diminta kartu, lanjut ke Opsi 2.
 
-## Cara manual (tanpa Blueprint)
+## Opsi 2: alwaysdata free (tanpa kartu, 1 GB disk)
 
-Kalau lebih suka klik satu per satu di dashboard:
+alwaysdata punya free plan permanen: 1 GB disk, 256 MB RAM, 1/4 CPU, tanpa iklan, dan tanpa kartu. Node.js didukung. Situs berhenti setelah 30 menit idle (bisa diatur).
 
-1. **New +** > **Web Service** > pilih repo.
-2. Isi:
-   - Runtime: **Node**
-   - Region: **Singapore** (paling dekat ke Indonesia)
-   - Branch: **main**
-   - Build Command: `npm run build`
-   - Start Command: `npm start`
-   - Instance Type: **Free**
-   - Health Check Path: `/health`
-3. **Create Web Service**.
+Ini pilihan cadangan yang lebih manual, cocok kalau Back4App menolak.
 
-## Supaya tidak tidur (opsional, biar terasa 24/7)
+Garis besar:
+1. Daftar di [alwaysdata.com](https://www.alwaysdata.com).
+2. **Sites** > **Add a site** > pilih **Node.js**.
+3. Isi perintah start: `node /home/<akun>/werewolf-game/backend/src/index.js`.
+4. Masuk lewat SSH, clone repo, lalu:
+   ```bash
+   npm --prefix backend ci --omit=dev
+   npm --prefix frontend ci && npm --prefix frontend run build
+   ```
+5. Restart site dari panel.
 
-Render free menidurkan service setelah sekitar 15 menit tanpa traffic. Saat tidur, buka pertama kali butuh 30 sampai 60 detik untuk bangun.
+Kalau RAM 256 MB terasa sesak saat build Vite, build frontend di laptop lalu upload folder `frontend/dist` lewat SFTP.
 
-Kalau ingin selalu siap dipakai:
+## Opsi 3: tetap Render, pakai kartu debit atau kartu virtual
 
-1. Daftar di [cron-job.org](https://cron-job.org) (gratis) atau [UptimeRobot](https://uptimerobot.com).
-2. Buat monitor HTTP GET ke `https://<nama-service>.onrender.com/health`.
-3. Atur interval tiap 10 menit.
+Kalau punya rekening bank digital (Jago, Blu, SeaBank, Jenius, dan sejenisnya), biasanya bisa membuat kartu virtual Visa/Mastercard. Render hanya memakai kartu untuk verifikasi, bukan langsung menagih.
 
-Kuota free Render 750 jam per bulan, sedangkan satu service yang hidup terus memakai sekitar 730 jam per bulan. Masih cukup, tapi jangan pasang keep-alive di lebih dari satu service free.
-
-Tanpa keep-alive pun biasanya aman saat sedang main, karena Socket.IO mengirim ping tiap sekitar 25 detik sehingga ada traffic terus selama room aktif.
-
-## Batasan free tier yang perlu diketahui
-
-- **Room hilang saat restart**: semua state room disimpan di memori (`roomService`), jadi restart, deploy baru, atau service tidur akan menghapus room. Cocok untuk main bareng, bukan turnamen panjang.
-- **RAM 512 MB**: cukup untuk beberapa room, jangan buka puluhan room sekaligus.
-- **Filesystem sementara**: jangan simpan file penting di server.
-- **Kredensial TURN publik**: username dan credential Metered.ca ada di `backend/src/index.js` dan repo ini publik. Kalau kuota TURN mulai habis karena dipakai orang lain, pindahkan ke environment variable di Render.
-- **Build pertama lambat**: npm install backend + frontend butuh waktu. Build berikutnya lebih cepat karena cache.
+Kalau nanti sudah punya kartu, setup Render yang sudah dibuat tinggal dipakai:
+- Blueprint: **New +** > **Blueprint** > pilih repo, Render membaca `render.yaml`.
+- Manual: Build Command `npm run build`, Start Command `npm start`, Health Check `/health`, plan Free.
 
 ## Troubleshooting
 
-| Gejala | Penyebab dan solusi |
+| Gejala | Solusi |
 | --- | --- |
-| Build gagal `Unsupported engine` | `.node-version` dan `engines` belum ikut ter-commit. Push ulang keduanya. |
-| Build sukses tapi halaman 404 | Build Command salah. Pastikan `npm run build` dan cek log ada `dist/index.html`. |
-| Halaman putih | Buka DevTools Console. Biasanya asset 404 karena build tidak jalan. |
-| `502 Bad Gateway` saat dibuka | Service masih bangun dari tidur. Tunggu 30 sampai 60 detik lalu refresh. |
-| Socket tidak connect | Pastikan dibuka lewat `https://`, bukan `http://`, dan tidak ada `VITE_BACKEND_URL` yang mengarah ke localhost. |
-| Voice chat tidak jalan | `/api/ice-servers` harus 200. Cek `https://<domain>/api/ice-servers`. |
-
-## Alternatif: Koyeb free
-
-Kalau mau coba Koyeb, setel:
-
-- Build Command: `npm run build`
-- Run Command: `npm start`
-- Port service: `3000` (atau set env `PORT=3000` lalu expose port tersebut)
-- Instance: free
-
-Render tetap lebih sederhana karena `render.yaml` sudah siap dan tidak perlu atur port manual.
+| Build Docker gagal di `npm ci` | Pastikan `backend/package-lock.json` dan `frontend/package-lock.json` ikut ter-commit. |
+| Halaman 404 setelah deploy | Cek log build, pastikan tahap `npm run build` menghasilkan `frontend/dist`. |
+| Halaman putih | Buka DevTools Console, biasanya asset 404 karena build frontend gagal. |
+| Socket tidak connect | Pastikan memakai `https://`, bukan `http://`. |
+| Voice chat tidak jalan | Cek `https://domain-kamu/api/ice-servers` harus 200. |
+| Container tidur | Free tier memang bisa berhenti saat idle. Buka lagi dan tunggu 30 sampai 60 detik. |
