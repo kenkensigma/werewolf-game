@@ -1,0 +1,442 @@
+/* Voting Victory & Werewolf Defeat Cutscene Styles */
+
+.voting-cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 8, 7, 0.96);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: votingFadeIn 0.4s ease-out forwards;
+}
+
+@keyframes votingFadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.voting-stage-container {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  aspect-ratio: 16 / 9;
+  background: radial-gradient(circle at 75% 20%, #451a03 0%, #1c0e04 50%, #0a0502 100%);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(234, 179, 8, 0.3), 0 24px 48px rgba(0, 0, 0, 0.95);
+  border: 2px solid rgba(234, 179, 8, 0.5);
+  transition: all 0.5s ease;
+}
+
+.pov-werewolf-lose .voting-stage-container {
+  background: radial-gradient(circle at 75% 20%, #3f1008 0%, #1a0604 50%, #080202 100%);
+  border-color: rgba(239, 68, 68, 0.4);
+  box-shadow: 0 0 60px rgba(239, 68, 68, 0.25), 0 24px 48px rgba(0, 0, 0, 0.95);
+}
+
+/* Atmospheric Dawn Sky */
+.voting-cutscene-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dawn-golden-sun {
+  position: absolute;
+  top: -40px;
+  right: 120px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(234, 179, 8, 0.5) 45%, transparent 75%);
+  filter: blur(10px);
+  animation: sunGlowPulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes sunGlowPulse {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  100% { transform: scale(1.08); opacity: 1; }
+}
+
+.dawn-sun-rays {
+  position: absolute;
+  top: -100px;
+  right: 60px;
+  width: 320px;
+  height: 320px;
+  background: conic-gradient(
+    from 180deg at 50% 50%,
+    rgba(254, 240, 138, 0.15) 0deg,
+    transparent 20deg,
+    rgba(234, 179, 8, 0.2) 40deg,
+    transparent 60deg,
+    rgba(254, 240, 138, 0.18) 80deg,
+    transparent 100deg,
+    rgba(234, 179, 8, 0.22) 120deg,
+    transparent 140deg,
+    rgba(254, 240, 138, 0.15) 160deg,
+    transparent 180deg
+  );
+  animation: rotateSunRays 35s linear infinite;
+}
+
+@keyframes rotateSunRays {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.dawn-cloud {
+  position: absolute;
+  background: rgba(30, 27, 24, 0.7);
+  border-radius: 50px;
+  filter: blur(8px);
+}
+
+.dawn-cloud-1 {
+  top: 40px;
+  left: 60px;
+  width: 220px;
+  height: 36px;
+  opacity: 0.6;
+  animation: driftCloud 25s ease-in-out infinite alternate;
+}
+
+.dawn-cloud-2 {
+  top: 90px;
+  left: 280px;
+  width: 170px;
+  height: 30px;
+  opacity: 0.45;
+  animation: driftCloud 30s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes driftCloud {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(40px); }
+}
+
+/* Screen Vignette & Border */
+.voting-cinematic-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 50%, rgba(10, 8, 7, 0.85) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.voting-frame-border {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(234, 179, 8, 0.25);
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.voting-svg-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Flash on Gavel Strike (Step 2) */
+.gavel-flash-active {
+  animation: gavelFlashAnim 0.3s ease-out;
+}
+
+@keyframes gavelFlashAnim {
+  0% { filter: brightness(1); }
+  30% { filter: brightness(1.7) saturate(1.4); }
+  100% { filter: brightness(1); }
+}
+
+/* Shockwave rings */
+.tribunal-shock-1 {
+  animation: shockRing1 0.7s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+.tribunal-shock-2 {
+  animation: shockRing2 0.9s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes shockRing1 {
+  0% { transform: scale(0.1); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes shockRing2 {
+  0% { transform: scale(0.1); opacity: 0.9; }
+  100% { transform: scale(3.5); opacity: 0; }
+}
+
+/* Actor Animations */
+/* Werewolf bound on scaffold */
+.gallows-wolf-actor {
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+.gallows-wolf-actor.step-0 {
+  transform: translate(10px, 45px);
+}
+
+.gallows-wolf-actor.step-1 {
+  transform: translate(10px, 45px) rotate(2deg);
+  animation: wolfStruggle 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes wolfStruggle {
+  0% { transform: translate(10px, 45px) rotate(2deg); }
+  100% { transform: translate(12px, 43px) rotate(-3deg); }
+}
+
+.gallows-wolf-actor.step-2 {
+  animation: wolfImpactShake 0.4s ease-out forwards;
+}
+
+@keyframes wolfImpactShake {
+  0% { transform: translate(10px, 45px) rotate(0deg); }
+  25% { transform: translate(5px, 42px) rotate(-8deg); }
+  50% { transform: translate(15px, 46px) rotate(6deg); }
+  75% { transform: translate(8px, 48px) rotate(-4deg); }
+  100% { transform: translate(10px, 55px) rotate(12deg); }
+}
+
+.gallows-wolf-actor.step-3,
+.gallows-wolf-actor.step-4 {
+  transform: translate(10px, 60px) rotate(15deg);
+  opacity: 0.75;
+}
+
+/* Celebrating Villagers */
+.celebrating-villager.step-3,
+.celebrating-villager.step-4 {
+  animation: villagerCheer 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes villagerCheer {
+  0% { transform: translate(160px, 240px) translateY(0); }
+  100% { transform: translate(160px, 240px) translateY(-12px); }
+}
+
+.celebrating-guard.step-3,
+.celebrating-guard.step-4 {
+  animation: guardSalute 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes guardSalute {
+  0% { transform: translate(265px, 235px) scale(1); }
+  100% { transform: translate(265px, 235px) scale(1.02) translateY(-4px); }
+}
+
+.celebrating-mayor.step-3,
+.celebrating-mayor.step-4 {
+  animation: mayorProud 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes mayorProud {
+  0% { transform: translate(380px, 230px); }
+  100% { transform: translate(380px, 230px) translateY(-3px); }
+}
+
+/* Confetti Fountain */
+.conf-item {
+  animation: confettiFloat 1.8s ease-out infinite;
+}
+
+.conf-item.c1 { animation-delay: 0s; }
+.conf-item.c2 { animation-delay: 0.2s; }
+.conf-item.c3 { animation-delay: 0.4s; }
+.conf-item.c4 { animation-delay: 0.15s; }
+.conf-item.c5 { animation-delay: 0.35s; }
+.conf-item.c6 { animation-delay: 0.5s; }
+.conf-item.c7 { animation-delay: 0.25s; }
+.conf-item.c8 { animation-delay: 0.45s; }
+
+@keyframes confettiFloat {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-25px) rotate(90deg) scale(1.1);
+  }
+  100% {
+    transform: translateY(35px) rotate(270deg) scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* Narrative Card */
+.voting-narrative-card {
+  position: absolute;
+  bottom: 16px;
+  left: 20px;
+  right: 20px;
+  background: rgba(18, 14, 12, 0.94);
+  border: 1px solid rgba(234, 179, 8, 0.4);
+  border-radius: 10px;
+  padding: 16px 22px;
+  z-index: 15;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(12px);
+  transform: translateY(120%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+}
+
+.voting-narrative-card.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pov-werewolf-lose .voting-narrative-card {
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.card-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.voting-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.badge-village-win {
+  background: rgba(234, 179, 8, 0.2);
+  color: #fef08a;
+  border: 1px solid rgba(234, 179, 8, 0.5);
+}
+
+.badge-werewolf-lose {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+.badge-role {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.voting-headline {
+  margin: 0 0 6px 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fef08a;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.pov-werewolf-lose .voting-headline {
+  color: #f87171;
+}
+
+.voting-detail {
+  margin: 0 0 14px 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+.voting-action-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* Button system */
+.gothic-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: 0.02em;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+  user-select: none;
+}
+
+.gothic-btn.gothic-btn-outline,
+.gothic-btn-outline {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(198, 166, 107, 0.5);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+}
+
+.gothic-btn.gothic-btn-outline:hover,
+.gothic-btn-outline:hover {
+  background: rgba(198, 166, 107, 0.25);
+  border-color: #fef08a;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.gothic-btn.gothic-btn-gold,
+.gothic-btn-gold {
+  background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+  border: 1px solid #fef08a;
+  color: #0f1015;
+  box-shadow: 0 4px 16px rgba(234, 179, 8, 0.4);
+}
+
+.gothic-btn.gothic-btn-gold:hover,
+.gothic-btn-gold:hover {
+  background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(234, 179, 8, 0.6);
+}
+
+/* Controls: Audio & Skip */
+.voting-top-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 20;
+}
+
+.ctrl-icon-btn,
+.ctrl-skip-btn {
+  background: rgba(24, 20, 18, 0.85);
+  border: 1px solid rgba(234, 179, 8, 0.4);
+  color: #fef08a;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ctrl-icon-btn:hover,
+.ctrl-skip-btn:hover {
+  background: rgba(234, 179, 8, 0.35);
+  border-color: #facc15;
+}

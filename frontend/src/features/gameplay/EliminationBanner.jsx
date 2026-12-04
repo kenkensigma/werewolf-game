@@ -14,6 +14,8 @@ export function EliminationBanner({ result, onDismiss }) {
     bannerTitle = isEliminated ? "Casualty of the Night" : "Dawn Breaks in Peace";
   } else if (isEliminated) {
     bannerTitle = "Tribunal Execution";
+  } else if (result.skipCount > 0 && !result.isTie) {
+    bannerTitle = "Tribunal Skipped";
   }
 
   const victimName = result.displayName || result.eliminatedPlayerName;

@@ -11,9 +11,11 @@ const SKIP_TARGET = "SKIP";
 class NightActionService {
   constructor() {
     this.actionsByGameId = new Map();
-    // gameId -> { werewolfTargets: Map, seerTargets: Map, guardTargets: Map, hunterTargets: Map, witchActions: Map }
+    // gameId -> { werewolfTargets, seerTargets, guardTargets, hunterTargets, witchActions, doppelgangerTargets }
     this.witchPotionsByGameId = new Map();
     // gameId -> Map<witchId, { healUsed: boolean, poisonUsed: boolean }>
+    this.doppelgangerBindings = new Map();
+    // gameId -> Map<doppelgangerId, boundTargetId>  (persists across rounds)
   }
 
   /**
@@ -21,12 +23,32 @@ class NightActionService {
    */
   initNight(gameId) {
     this.actionsByGameId.set(gameId, {
-      werewolfTargets: new Map(), // werewolfId -> targetId
-      seerTargets: new Map(),     // seerId -> targetId
-      guardTargets: new Map(),    // guardId -> targetId
-      hunterTargets: new Map(),   // hunterId -> targetId (or SKIP)
-      witchActions: new Map(),    // witchId -> { heal: boolean, poisonTargetId: string|null, skip: boolean }
+      werewolfTargets: new Map(),     // werewolfId -> targetId
+      werewolfVoted: false,           // Has the Werewolf pack locked in their attack?
+      seerTargets: new Map(),         // seerId -> targetId
+      guardTargets: new Map(),        // guardId -> targetId
+      hunterTargets: new Map(),       // hunterId -> targetId (or SKIP)
+      witchActions: new Map(),        // witchId -> { heal: boolean, poisonTargetId: string|null, skip: boolean }
+      doppelgangerTargets: new Map(), // doppelgangerId -> targetId (this round's choice, may rebind)
     });
+  }
+
+  /**
+   * Returns the persisted Doppelganger binding for a game (survives across nights).
+   */
+  getDoppelgangerBinding(gameId, doppelgangerId) {
+    let gameBindings = this.doppelgangerBindings.get(gameId);
+    if (!gameBindings) return null;
+    return gameBindings.get(doppelgangerId) || null;
+  }
+
+  setDoppelgangerBinding(gameId, doppelgangerId, targetId) {
+    let gameBindings = this.doppelgangerBindings.get(gameId);
+    if (!gameBindings) {
+      gameBindings = new Map();
+      this.doppelgangerBindings.set(gameId, gameBindings);
+    }
+    gameBindings.set(doppelgangerId, targetId);
   }
 
   getGameActions(gameId) {
@@ -99,20 +121,35 @@ class NightActionService {
     // Role-specific action validation
     switch (actionType) {
       case ACTION_TYPES.WEREWOLF_ATTACK: {
-        if (role !== ROLES.WEREWOLF) {
+        if (role !== ROLES.WEREWOLF && role !== ROLES.ALPHA_WOLF) {
           throw new Error("Only living Werewolves may coordinate night attacks");
         }
         if (cleanTarget === SKIP_TARGET) {
           throw new Error("Werewolves must select a valid player target");
         }
         actions.werewolfTargets.set(actorId, cleanTarget);
+        actions.werewolfVoted = true;
         break;
       }
 
       case ACTION_TYPES.SEER_INVESTIGATE: {
-        if (role !== ROLES.SEER) {
-          throw new Error("Only the Seer may divine hidden identities");
+        const isSeer = role === ROLES.SEER;
+        const isApprentice = role === ROLES.APPRENTICE_SEER;
+
+        if (!isSeer && !isApprentice) {
+          throw new Error("Only the Seer or awakened Apprentice may divine hidden identities");
         }
+
+        if (isApprentice) {
+          const hasLivingSeer = game.players.some((p) => {
+            const assignment = game.roleAssignments.get(p.id);
+            return p.status === PLAYER_STATUS.ALIVE && assignment?.role === ROLES.SEER;
+          });
+          if (hasLivingSeer) {
+            throw new Error("Your inner eye remains dormant while the Master Seer still walks among the living");
+          }
+        }
+
         if (cleanTarget === SKIP_TARGET) {
           throw new Error("The Seer must select a living player to investigate");
         }
@@ -126,6 +163,10 @@ class NightActionService {
         }
         if (cleanTarget === SKIP_TARGET) {
           throw new Error("Guards must select a living player to protect");
+        }
+        const targetRoleInfo = game.roleAssignments?.get(cleanTarget);
+        if (targetRoleInfo?.role === ROLES.GUARD) {
+          throw new Error("Guards cannot protect other Guards");
         }
         actions.guardTargets.set(actorId, cleanTarget);
         break;
@@ -177,6 +218,19 @@ class NightActionService {
         break;
       }
 
+      case ACTION_TYPES.DOPPELGANGER_CHOOSE: {
+        if (role !== ROLES.DOPPELGANGER) {
+          throw new Error("Only the Doppelganger may bind their soul to another");
+        }
+        if (!cleanTarget || cleanTarget === SKIP_TARGET) {
+          throw new Error("The Doppelganger must select a living player to mirror");
+        }
+        // Record in this-round actions AND persist the binding for resolution
+        actions.doppelgangerTargets.set(actorId, cleanTarget);
+        this.setDoppelgangerBinding(game.id, actorId, cleanTarget);
+        break;
+      }
+
       default:
         throw new Error(`Unknown night action type: ${actionType}`);
     }
@@ -191,13 +245,38 @@ class NightActionService {
   }
 
   /**
+   * Checks whether the Werewolf pack has completed their turn (or if no living wolves remain).
+   */
+  isWerewolfActionDone(game) {
+    const actions = this.getGameActions(game.id);
+    if (actions.werewolfVoted) return true;
+
+    // Check if there are any living werewolves in the match
+    const livingWerewolves = game.players.filter((p) => {
+      const info = game.roleAssignments.get(p.id);
+      return (
+        p.status === PLAYER_STATUS.ALIVE &&
+        (info?.role === ROLES.WEREWOLF || info?.role === ROLES.ALPHA_WOLF)
+      );
+    });
+
+    if (livingWerewolves.length === 0) return true;
+
+    // If at least one living werewolf has submitted their attack target
+    return actions.werewolfTargets.size > 0;
+  }
+
+  /**
    * Resolves the coordinated Werewolf pack target per system.md Section 7.6.
    */
   getCoordinatedWerewolfTarget(game) {
     const actions = this.getGameActions(game.id);
     const livingWerewolves = game.players.filter((p) => {
       const info = game.roleAssignments.get(p.id);
-      return p.status === PLAYER_STATUS.ALIVE && info?.role === ROLES.WEREWOLF;
+      return (
+        p.status === PLAYER_STATUS.ALIVE &&
+        (info?.role === ROLES.WEREWOLF || info?.role === ROLES.ALPHA_WOLF)
+      );
     });
 
     if (livingWerewolves.length === 0) return null;
@@ -227,10 +306,16 @@ class NightActionService {
   /**
    * Divines faction classification for the Seer per system.md Section 7.7.
    * STRICTLY returns 'WEREWOLF' or 'NOT_WEREWOLF'. Never exposes exact role.
+   * Special Rule: Alpha Werewolf has human disguise and appears as NOT_WEREWOLF!
    */
   investigateTarget(game, targetId) {
     const targetAssignment = game.roleAssignments.get(targetId);
     if (!targetAssignment) {
+      return SEER_RESULTS.NOT_WEREWOLF;
+    }
+
+    // Alpha Werewolf disguise
+    if (targetAssignment.role === ROLES.ALPHA_WOLF) {
       return SEER_RESULTS.NOT_WEREWOLF;
     }
 

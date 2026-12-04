@@ -88,7 +88,14 @@ export function LobbyScreen({
   const handleRoleChange = (field, delta) => {
     if (!isHost) return;
     const min = field === "werewolfCount" ? 1 : 0;
-    const max = field === "werewolfCount" ? 8 : 4;
+    const max =
+      field === "werewolfCount"
+        ? 8
+        : field === "mayorCount"
+        ? 1
+        : field === "alphaWolfCount" || field === "apprenticeSeerCount" || field === "cursedCount"
+        ? 2
+        : 4;
     const current = config[field] ?? (field === "werewolfCount" ? 2 : field === "seerCount" || field === "guardCount" || field === "hunterCount" ? 1 : 0);
     const newCount = Math.max(min, Math.min(max, current + delta));
     if (newCount !== current) {
@@ -107,18 +114,26 @@ export function LobbyScreen({
   };
 
   const werewolfCount = config.werewolfCount ?? 2;
+  const alphaWolfCount = config.alphaWolfCount ?? 0;
   const seerCount = config.seerCount ?? 1;
   const guardCount = config.guardCount ?? 2;
   const hunterCount = config.hunterCount ?? 2;
   const witchCount = config.witchCount ?? 0;
+  const mayorCount = config.mayorCount ?? 0;
+  const apprenticeSeerCount = config.apprenticeSeerCount ?? 0;
+  const cursedCount = config.cursedCount ?? 0;
   const troublemakerEnabled = config.troublemakerEnabled ?? false;
 
   const roleBreakdown = [
     werewolfCount > 0 && `${werewolfCount} Werewolf${werewolfCount !== 1 ? "es" : ""}`,
+    alphaWolfCount > 0 && `${alphaWolfCount} Alpha Wolf${alphaWolfCount !== 1 ? "s" : ""}`,
     seerCount > 0 && `${seerCount} Seer${seerCount !== 1 ? "s" : ""}`,
     guardCount > 0 && `${guardCount} Guard${guardCount !== 1 ? "s" : ""}`,
     hunterCount > 0 && `${hunterCount} Hunter${hunterCount !== 1 ? "s" : ""}`,
     witchCount > 0 && `${witchCount} Witch${witchCount !== 1 ? "es" : ""}`,
+    mayorCount > 0 && `${mayorCount} Mayor`,
+    apprenticeSeerCount > 0 && `${apprenticeSeerCount} Apprentice Seer${apprenticeSeerCount !== 1 ? "s" : ""}`,
+    cursedCount > 0 && `${cursedCount} Cursed`,
     troublemakerEnabled && "1 Troublemaker",
     validation.villagerCount > 0 && `${validation.villagerCount} Villager${validation.villagerCount !== 1 ? "s" : ""}`,
   ].filter(Boolean);
@@ -265,6 +280,17 @@ export function LobbyScreen({
               colorAccent="#8D343B"
             />
 
+            <RoleStepper
+              label="Alpha Werewolf"
+              description="Anti-Seer Camouflage"
+              value={alphaWolfCount}
+              min={0}
+              max={2}
+              onChange={(d) => handleRoleChange("alphaWolfCount", d)}
+              isHost={isHost}
+              colorAccent="#B22222"
+            />
+
             {/* --- Village Special Roles --- */}
             <div className="config-section-label" style={{ marginTop: "12px" }}>Village Special Roles</div>
 
@@ -310,6 +336,39 @@ export function LobbyScreen({
               onChange={(d) => handleRoleChange("witchCount", d)}
               isHost={isHost}
               colorAccent="#9B59B6"
+            />
+
+            <RoleStepper
+              label="Mayor"
+              description="Double Vote Tribunal"
+              value={mayorCount}
+              min={0}
+              max={1}
+              onChange={(d) => handleRoleChange("mayorCount", d)}
+              isHost={isHost}
+              colorAccent="#E5C07B"
+            />
+
+            <RoleStepper
+              label="Apprentice Seer"
+              description="Spiritual Successor"
+              value={apprenticeSeerCount}
+              min={0}
+              max={2}
+              onChange={(d) => handleRoleChange("apprenticeSeerCount", d)}
+              isHost={isHost}
+              colorAccent="#5C9DA6"
+            />
+
+            <RoleStepper
+              label="Cursed"
+              description="Latent Wolf Blood"
+              value={cursedCount}
+              min={0}
+              max={2}
+              onChange={(d) => handleRoleChange("cursedCount", d)}
+              isHost={isHost}
+              colorAccent="#8E44AD"
             />
 
             {/* --- Troublemaker --- */}

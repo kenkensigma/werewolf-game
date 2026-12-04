@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { PHASES, PLAYER_STATUS } from "../../constants/index.js";
+import { getSocket } from "../../services/socket.js";
 import { GameHeader } from "./GameHeader.jsx";
 import { PlayerTableGrid } from "./PlayerTableGrid.jsx";
 import { DiscussionChat } from "./DiscussionChat.jsx";
 import { VotingPanel } from "./VotingPanel.jsx";
 import { EliminationBanner } from "./EliminationBanner.jsx";
 import { NightActionPanel } from "./NightActionPanel.jsx";
-import { SeerInvestigationModal } from "./SeerInvestigationModal.jsx";
+import { CutsceneModal } from "../cutscenes/CutsceneModal.jsx";
 import { VoiceControlsWidget } from "../voice/VoiceControlsWidget.jsx";
 import "./ActiveGameView.css";
 
@@ -31,14 +32,54 @@ export function ActiveGameView({
   latestElimination,
   onDismissElimination,
   witchPotions,
+  minionKnowledge,
+  doppelgangerEvent,
+  hunterShotResult,
+  onDismissHunterCutscene,
+  guardCutscene,
+  onDismissGuardCutscene,
+  witchCutscene,
+  onDismissWitchCutscene,
+  cursedCutscene,
+  onDismissCursedCutscene,
+  doppelgangerCutscene,
+  onDismissDoppelgangerCutscene,
+  mayorCutscene,
+  onDismissMayorCutscene,
+  apprenticeCutscene,
+  onDismissApprenticeCutscene,
 }) {
   const [selectedCandidateId, setSelectedCandidateId] = useState(null);
   const [isSkipSelected, setIsSkipSelected] = useState(false);
   const [submittedVoteTargetId, setSubmittedVoteTargetId] = useState(null);
+  const [werewolfActed, setWerewolfActed] = useState(false);
+  const [wolfAttackBlockedNotice, setWolfAttackBlockedNotice] = useState(null);
 
   const phase = gameState?.phase;
   const players = gameState?.players || [];
   const currentUserId = currentPlayer?.id;
+
+  // Listen for real-time sequential night events (Werewolf acted & Guard block notice)
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const handleWerewolfActed = () => {
+      setWerewolfActed(true);
+    };
+
+    const handleWolfAttackBlocked = (data) => {
+      setWolfAttackBlockedNotice(data);
+    };
+
+    socket.on("night:werewolf-acted", handleWerewolfActed);
+    socket.on("game:wolf-attack-blocked", handleWolfAttackBlocked);
+
+    return () => {
+      socket.off("night:werewolf-acted", handleWerewolfActed);
+      socket.off("game:wolf-attack-blocked", handleWolfAttackBlocked);
+    };
+  }, []);
 
   // Reset local selection when game phase transitions
   useEffect(() => {
@@ -47,8 +88,13 @@ export function ActiveGameView({
     if (phase !== PHASES.DAY_VOTING) {
       setSubmittedVoteTargetId(null);
     }
-  }, [phase]);
+    if (phase === PHASES.NIGHT) {
+      setWerewolfActed(Boolean(gameState?.werewolfActed || gameState?.nightSubPhase === "VILLAGER"));
+      setWolfAttackBlockedNotice(null);
+    }
+  }, [phase, gameState?.werewolfActed, gameState?.nightSubPhase]);
 
+  const nightSubPhase = gameState?.nightSubPhase || (werewolfActed ? "VILLAGER" : "WEREWOLF");
   const currentSelfRecord = players.find((p) => p.id === currentUserId);
   const isAlive = currentSelfRecord ? currentSelfRecord.status === PLAYER_STATUS.ALIVE : true;
 
@@ -84,6 +130,7 @@ export function ActiveGameView({
       {/* 1. Header with Phase and Countdown Timer */}
       <GameHeader
         phase={phase}
+        nightSubPhase={nightSubPhase}
         dayNumber={gameState?.dayNumber}
         nightNumber={gameState?.nightNumber}
         phaseDeadline={gameState?.phaseDeadline}
@@ -116,12 +163,67 @@ export function ActiveGameView({
         />
       )}
 
-      {/* 3. Seer Investigation Modal (3D private card reveal) */}
+      {/* 3. Seer Investigation Animated Stickman Cutscene */}
       {seerInvestigationResult && (
-        <SeerInvestigationModal
-          targetName={seerInvestigationResult.targetName}
-          result={seerInvestigationResult.result}
+        <CutsceneModal
+          data={{ cutsceneType: "SEER", ...seerInvestigationResult }}
           onDismiss={onDismissSeerResult}
+        />
+      )}
+
+      {/* 3b. Hunter Ambush Cutscene (Private Stickman Reveal for Hunter) */}
+      {hunterShotResult && (
+        <CutsceneModal
+          data={{ cutsceneType: "HUNTER", ...hunterShotResult }}
+          onDismiss={onDismissHunterCutscene}
+        />
+      )}
+
+      {/* 3c. Guard Protection Cutscene (Guard POV & Target POV) */}
+      {guardCutscene && (
+        <CutsceneModal
+          data={guardCutscene}
+          onDismiss={onDismissGuardCutscene}
+        />
+      )}
+
+      {/* 3d. Witch Potion Cutscene (Heal & Poison) */}
+      {witchCutscene && (
+        <CutsceneModal
+          data={witchCutscene}
+          onDismiss={onDismissWitchCutscene}
+        />
+      )}
+
+      {/* 3e. Cursed Wolf Blood Transformation Cutscene */}
+      {cursedCutscene && (
+        <CutsceneModal
+          data={cursedCutscene}
+          onDismiss={onDismissCursedCutscene}
+        />
+      )}
+
+      {/* 3f. Doppelganger Soul Mirror Shatter Cutscene */}
+      {doppelgangerCutscene && (
+        <CutsceneModal
+          data={doppelgangerCutscene}
+          onDismiss={onDismissDoppelgangerCutscene}
+        />
+      )}
+
+      {/* 3g. Mayor 2X Double Vote Gavel Slam Cutscene */}
+      {mayorCutscene && (
+        <CutsceneModal
+          data={mayorCutscene}
+          onDismiss={onDismissMayorCutscene}
+        />
+      )}
+
+      {/* 3h. Apprentice Seer Astral Awakening Cutscene */}
+      {apprenticeCutscene && (
+        <CutsceneModal
+          data={apprenticeCutscene}
+          onDismiss={onDismissApprenticeCutscene}
         />
       )}
 
@@ -192,6 +294,11 @@ export function ActiveGameView({
               isHost={isHost}
               onProceedToDawn={onProceedToDawn}
               witchPotions={witchPotions}
+              minionKnowledge={minionKnowledge}
+              doppelgangerEvent={doppelgangerEvent}
+              werewolfActed={werewolfActed}
+              wolfAttackBlockedNotice={wolfAttackBlockedNotice}
+              nightSubPhase={nightSubPhase}
             />
           )}
 

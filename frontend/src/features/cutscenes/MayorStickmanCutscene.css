@@ -1,0 +1,289 @@
+/* Mayor Stickman Cutscene Styles */
+
+.mayor-cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(12, 10, 9, 0.95);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: mayorFadeIn 0.4s ease-out forwards;
+}
+
+@keyframes mayorFadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.mayor-stage-container {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  aspect-ratio: 16 / 9;
+  background: radial-gradient(circle at 50% 30%, #442407 0%, #1c1006 70%, #0a0603 100%);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 50px rgba(234, 179, 8, 0.35), 0 20px 40px rgba(0, 0, 0, 0.9);
+  border: 2px solid rgba(234, 179, 8, 0.45);
+}
+
+.mayor-cutscene-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mayor-golden-dust {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    radial-gradient(1.5px 1.5px at 50px 80px, #fef08a, transparent),
+    radial-gradient(2px 2px at 180px 120px, #eab308, transparent),
+    radial-gradient(1px 1px at 320px 60px, #facc15, transparent),
+    radial-gradient(2px 2px at 550px 100px, #fef08a, transparent),
+    radial-gradient(1.5px 1.5px at 700px 70px, #ca8a04, transparent);
+  opacity: 0.7;
+}
+
+.mayor-cinematic-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(12, 10, 9, 0.8) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.mayor-frame-border {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(234, 179, 8, 0.25);
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.mayor-svg-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Screen Flashes */
+.gavel-slam-flash {
+  animation: slamFlash 0.35s ease-out;
+}
+
+@keyframes slamFlash {
+  0% { box-shadow: inset 0 0 140px rgba(254, 240, 138, 0.95); }
+  100% { box-shadow: none; }
+}
+
+/* Scales of Justice Animations */
+.scale-wobble {
+  animation: beamWobble 2.5s ease-in-out infinite alternate;
+  transform-origin: 0 0;
+}
+
+@keyframes beamWobble {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3deg); }
+}
+
+.scale-tilted-decisive {
+  transform-origin: 0 0;
+  animation: tiltHeavy 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes tiltHeavy {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(22deg); }
+}
+
+/* Mayor Leap & Slam Animations */
+.mayor-leap {
+  animation: leapUp 0.8s ease-in-out forwards;
+}
+
+@keyframes leapUp {
+  0% { transform: translateY(0); }
+  60% { transform: translateY(-40px); }
+  100% { transform: translateY(-30px); }
+}
+
+.mayor-slammed-pose {
+  animation: slamJolt 0.4s ease-out;
+}
+
+@keyframes slamJolt {
+  0% { transform: translateY(-30px); }
+  50% { transform: translateY(6px); }
+  100% { transform: translateY(0); }
+}
+
+/* Shockwave Rings */
+.gavel-ring {
+  transform-origin: 0 0;
+  animation: ringExpand 1.5s ease-out infinite;
+}
+
+.gavel-ring.r1 { animation-delay: 0s; }
+.gavel-ring.r2 { animation-delay: 0.25s; }
+.gavel-ring.r3 { animation-delay: 0.5s; }
+
+@keyframes ringExpand {
+  0% { transform: scale(0.4); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Power Seal Stamp */
+.power-seal-stamp {
+  animation: sealSlam 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes sealSlam {
+  0% { transform: scale(2.5) rotate(-15deg); opacity: 0; }
+  70% { transform: scale(0.9) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Narrative Card */
+.mayor-narrative-card {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 620px;
+  background: rgba(28, 25, 23, 0.95);
+  border: 1px solid rgba(234, 179, 8, 0.6);
+  border-radius: 8px;
+  padding: 18px 24px;
+  text-align: center;
+  z-index: 10;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+  animation: mayorCardUp 0.4s ease-out forwards;
+}
+
+@keyframes mayorCardUp {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.card-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  background: rgba(234, 179, 8, 0.25);
+  color: #fef08a;
+  border: 1px solid rgba(234, 179, 8, 0.45);
+}
+
+.card-title {
+  margin: 0 0 6px 0;
+  font-size: 22px;
+  color: #facc15;
+}
+
+.card-desc {
+  margin: 0 0 16px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e7e5e4;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.gothic-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: 0.02em;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+  user-select: none;
+}
+
+.gothic-btn.gothic-btn-outline,
+.gothic-btn-outline {
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(198, 166, 107, 0.45);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+}
+
+.gothic-btn.gothic-btn-outline:hover,
+.gothic-btn-outline:hover {
+  background: rgba(198, 166, 107, 0.22);
+  border-color: #fef08a;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.gothic-btn.gothic-btn-gold,
+.gothic-btn-gold {
+  background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+  border: 1px solid #fef08a;
+  color: #0f1015;
+  box-shadow: 0 4px 16px rgba(234, 179, 8, 0.4);
+}
+
+.gothic-btn.gothic-btn-gold:hover,
+.gothic-btn-gold:hover {
+  background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(234, 179, 8, 0.6);
+}
+
+.gothic-btn:active {
+  transform: translateY(0);
+}
+
+/* Header Controls */
+.mayor-cutscene-header {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 20;
+}
+
+.mayor-icon-btn,
+.mayor-skip-btn {
+  background: rgba(28, 25, 23, 0.85);
+  border: 1px solid rgba(234, 179, 8, 0.4);
+  color: #fef08a;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mayor-icon-btn:hover,
+.mayor-skip-btn:hover {
+  background: rgba(234, 179, 8, 0.4);
+  border-color: #facc15;
+}

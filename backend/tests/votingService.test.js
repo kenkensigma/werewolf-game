@@ -96,6 +96,27 @@ describe("VotingService Unit Tests", () => {
     expect(resolution.skipCount).toBe(2);
   });
 
+  it("should NOT eliminate candidate if SKIP votes are greater than candidate votes", () => {
+    votingService.submitVote(fakeGame, "p1", SKIP_TARGET);
+    votingService.submitVote(fakeGame, "p2", SKIP_TARGET);
+    votingService.submitVote(fakeGame, "p3", "p4"); // 1 vote for David
+
+    const resolution = votingService.resolveVotes(fakeGame);
+    expect(resolution.eliminatedPlayerId).toBeNull();
+    expect(resolution.skipCount).toBe(2);
+    expect(resolution.reason).toMatch(/SKIP execution/i);
+  });
+
+  it("should NOT eliminate candidate if SKIP votes tie with candidate votes", () => {
+    votingService.submitVote(fakeGame, "p1", SKIP_TARGET);
+    votingService.submitVote(fakeGame, "p2", "p4"); // 1 vote for David
+
+    const resolution = votingService.resolveVotes(fakeGame);
+    expect(resolution.eliminatedPlayerId).toBeNull();
+    expect(resolution.isTie).toBe(true);
+    expect(resolution.reason).toMatch(/tie occurred between skipping/i);
+  });
+
   it("should declare immediate victory if Troublemaker is eliminated by daytime vote", () => {
     // Vote out David (p4: Troublemaker)
     votingService.submitVote(fakeGame, "p1", "p4");

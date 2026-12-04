@@ -1,4 +1,6 @@
+import { useState, useEffect } from "react";
 import { FACTIONS, ROLES, PLAYER_STATUS } from "../../constants/index.js";
+import { CutsceneModal } from "../cutscenes/CutsceneModal.jsx";
 import "./GameOverScreen.css";
 
 export function GameOverScreen({
@@ -18,6 +20,65 @@ export function GameOverScreen({
   const isTroublemakerWin = winner === "TROUBLEMAKER" || winner === FACTIONS.INDEPENDENT;
 
   const currentUserId = currentPlayer?.id;
+  const [selectedCutsceneShot, setSelectedCutsceneShot] = useState(null);
+  const hunterHistory = gameState?.hunterHistory || [];
+
+  const isVillagePov = currentPlayer?.faction !== FACTIONS.WEREWOLF;
+  const isWerewolfPov = currentPlayer?.faction === FACTIONS.WEREWOLF;
+  const eliminatedWolf = revealedRoles.find((p) => p.faction === FACTIONS.WEREWOLF || p.role === ROLES.WEREWOLF);
+  const alphaWolf = revealedRoles.find((p) => (p.faction === FACTIONS.WEREWOLF || p.role === ROLES.WEREWOLF) && p.status === PLAYER_STATUS.ALIVE) || revealedRoles.find((p) => p.faction === FACTIONS.WEREWOLF || p.role === ROLES.WEREWOLF);
+  const tmPlayer = revealedRoles.find((p) => p.role === ROLES.TROUBLEMAKER);
+
+  const triggerVictoryCutscene = () => {
+    if (isTroublemakerWin) {
+      setSelectedCutsceneShot({
+        cutsceneType: "TROUBLEMAKER",
+        playerName: tmPlayer?.displayName || "The Troublemaker",
+      });
+    } else if (isVillageWin) {
+      // 1. Check if the match was won by a Hunter's deadly shot at Night
+      const deadlyShot = gameState?.decisiveShot || hunterHistory.filter((s) => s.outcome === "BULLSEYE").slice(-1)[0];
+      const wolves = revealedRoles.filter((p) => p.faction === FACTIONS.WEREWOLF || p.role === ROLES.WEREWOLF);
+      const slainWolfAtNight = wolves.find((w) => w.eliminatedAtPhase === "NIGHT");
+
+      const isWonByHunter =
+        gameState?.decisiveKill === "HUNTER_BULLSEYE" ||
+        (deadlyShot && (
+          gameState?.endedAtPhase === "NIGHT" ||
+          slainWolfAtNight ||
+          wolves.some((w) => w.displayName === deadlyShot.targetName || w.playerId === deadlyShot.targetId)
+        ));
+
+      if (isWonByHunter && deadlyShot) {
+        setSelectedCutsceneShot({
+          cutsceneType: "HUNTER",
+          ...deadlyShot,
+        });
+        return;
+      }
+
+      // 2. Otherwise, Village won through Daytime Tribunal Voting Execution
+      setSelectedCutsceneShot({
+        cutsceneType: "VOTING_VICTORY",
+        isVillagePov,
+        executedPlayerName: eliminatedWolf?.displayName || "The Accused Werewolf",
+        winReason,
+      });
+      return;
+    } else if (isWerewolfWin) {
+      setSelectedCutsceneShot({
+        cutsceneType: "WEREWOLF_VICTORY",
+        isWerewolfPov,
+        alphaPlayerName: alphaWolf?.displayName || "The Alpha Werewolf",
+        winReason,
+      });
+    }
+  };
+
+  // Auto-play the defining match MVP cutscene for all players
+  useEffect(() => {
+    triggerVictoryCutscene();
+  }, [isTroublemakerWin, isVillageWin, isWerewolfWin, hunterHistory, revealedRoles, currentPlayer]);
 
   // Calculate match casualty statistics
   const totalPlayers = revealedRoles.length;
@@ -69,6 +130,16 @@ export function GameOverScreen({
           {isTroublemakerWin && "The Schemer's Grand Triumph"}
         </h2>
         <p className="victory-reason font-editorial">{winReason}</p>
+
+        <div className="victory-cinema-bar">
+          <button
+            type="button"
+            className="watch-cinema-btn gothic-btn gothic-btn-gold"
+            onClick={triggerVictoryCutscene}
+          >
+            🎬 Watch Victory & Defeat Cinema
+          </button>
+        </div>
       </header>
 
       {/* 2. Match Chronology Statistics */}
@@ -95,6 +166,71 @@ export function GameOverScreen({
           <span className="stat-value stat-fallen tabular-nums">{casualtiesCount}</span>
         </div>
       </section>
+
+      {/* 2b. Hunter's Chronicle (MVP Cutscene Showcase) */}
+      {hunterHistory.length > 0 && (
+        <section className="hunter-chronicle-section" aria-label="Hunter Ambush Highlights">
+          <div className="chronicle-header">
+            <div className="chronicle-title-box">
+              <span className="chronicle-badge font-display">🏹 Match Highlights</span>
+              <h3 className="chronicle-title font-display">Chronicles of the Silver Bullet</h3>
+            </div>
+            <p className="chronicle-desc font-editorial">
+              Relive the fateful midnight shots taken by the village hunters.
+            </p>
+          </div>
+
+          <div className="hunter-shots-grid">
+            {hunterHistory.map((shot, idx) => {
+              const isBullseye = shot.outcome === "BULLSEYE";
+              const isBlunder = shot.outcome === "BLUNDER";
+              const isDeflected = shot.outcome === "DEFLECTED";
+
+              return (
+                <div
+                  key={idx}
+                  className={`hunter-shot-card outcome-${shot.outcome.toLowerCase()}`}
+                >
+                  <div className="shot-card-top">
+                    <span className="shot-night-tag font-sans">Night {shot.nightNumber}</span>
+                    <span className={`shot-status-badge badge-${shot.outcome.toLowerCase()} font-sans`}>
+                      {isBullseye && "🎯 Deadly Bullseye"}
+                      {isBlunder && "🤦‍♂️ Tragic Misfire"}
+                      {isDeflected && "🛡️ Guard Shielded"}
+                    </span>
+                  </div>
+
+                  <div className="shot-card-body">
+                    <div className="shot-actors">
+                      <span className="actor-hunter">{shot.hunterName}</span>
+                      <span className="actor-arrow">➔</span>
+                      <span className="actor-target">{shot.targetName}</span>
+                    </div>
+                    <span className="actor-target-role">Target Role: {shot.targetRole}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="watch-cutscene-btn font-sans"
+                    onClick={() => setSelectedCutsceneShot(shot)}
+                  >
+                    🎬 Watch Cutscene
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Interactive Replay Modal */}
+      {selectedCutsceneShot && (
+        <CutsceneModal
+          data={selectedCutsceneShot}
+          onDismiss={() => setSelectedCutsceneShot(null)}
+          isReplay={true}
+        />
+      )}
 
       {/* 3. Revealed Roster Table */}
       <section className="roster-section" aria-label="Revealed Roles Roster">

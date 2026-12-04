@@ -26,10 +26,27 @@ class RoleAssignmentService {
         ? 1
         : 2;
     const witchCount = config.witchCount !== undefined ? config.witchCount : 0;
+    const mayorCount = config.mayorCount !== undefined ? config.mayorCount : 0;
+    const alphaWolfCount = config.alphaWolfCount !== undefined ? config.alphaWolfCount : 0;
+    const apprenticeSeerCount = config.apprenticeSeerCount !== undefined ? config.apprenticeSeerCount : 0;
+    const cursedCount = config.cursedCount !== undefined ? config.cursedCount : 0;
+    const doppelgangerCount = config.doppelgangerCount !== undefined ? config.doppelgangerCount : 0;
+    const minionCount = config.minionCount !== undefined ? config.minionCount : 0;
     const troublemakerCount = config.troublemakerEnabled ? 1 : 0;
 
     const assignedSpecialCount =
-      werewolfCount + seerCount + guardCount + hunterCount + witchCount + troublemakerCount;
+      werewolfCount +
+      alphaWolfCount +
+      seerCount +
+      guardCount +
+      hunterCount +
+      witchCount +
+      mayorCount +
+      apprenticeSeerCount +
+      cursedCount +
+      doppelgangerCount +
+      minionCount +
+      troublemakerCount;
 
     if (totalPlayers < assignedSpecialCount + 1) {
       throw new Error(
@@ -39,9 +56,15 @@ class RoleAssignmentService {
 
     const pool = [];
 
-    // 1. Werewolves
+    // 1. Werewolf Faction
     for (let i = 0; i < werewolfCount; i++) {
       pool.push(ROLES.WEREWOLF);
+    }
+    for (let i = 0; i < alphaWolfCount; i++) {
+      pool.push(ROLES.ALPHA_WOLF);
+    }
+    for (let i = 0; i < minionCount; i++) {
+      pool.push(ROLES.MINION);
     }
 
     // 2. Village special roles
@@ -57,10 +80,22 @@ class RoleAssignmentService {
     for (let i = 0; i < witchCount; i++) {
       pool.push(ROLES.WITCH);
     }
+    for (let i = 0; i < mayorCount; i++) {
+      pool.push(ROLES.MAYOR);
+    }
+    for (let i = 0; i < apprenticeSeerCount; i++) {
+      pool.push(ROLES.APPRENTICE_SEER);
+    }
+    for (let i = 0; i < cursedCount; i++) {
+      pool.push(ROLES.CURSED);
+    }
 
-    // 3. Optional Troublemaker
+    // 3. Independent / Chaos Faction
     if (troublemakerCount > 0) {
       pool.push(ROLES.TROUBLEMAKER);
+    }
+    for (let i = 0; i < doppelgangerCount; i++) {
+      pool.push(ROLES.DOPPELGANGER);
     }
 
     // 4. Fill remaining slots with Villagers

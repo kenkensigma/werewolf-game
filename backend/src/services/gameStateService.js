@@ -1,5 +1,5 @@
 const crypto = require("crypto");
-const { PHASES, PLAYER_STATUS, ROLES, FACTIONS } = require("../constants/index.js");
+const { PHASES, PLAYER_STATUS, FACTIONS } = require("../constants/index.js");
 const { roleAssignmentService } = require("./roleAssignmentService.js");
 
 class GameStateService {
@@ -40,6 +40,7 @@ class GameStateService {
       roomId: room.id,
       roomCode: cleanRoomCode,
       phase: PHASES.ROLE_REVEAL,
+      nightSubPhase: null,
       dayNumber: 0,
       nightNumber: 1,
       phaseStartedAt: Date.now(),
@@ -76,6 +77,7 @@ class GameStateService {
       gameId: game.id,
       roomCode: game.roomCode,
       phase: game.phase,
+      nightSubPhase: game.nightSubPhase || null,
       dayNumber: game.dayNumber,
       nightNumber: game.nightNumber,
       phaseStartedAt: game.phaseStartedAt,
@@ -142,6 +144,10 @@ class GameStateService {
     game.phaseStartedAt = Date.now();
     game.phaseDeadline = durationSeconds ? Date.now() + durationSeconds * 1000 : null;
 
+    if (nextPhase !== PHASES.NIGHT) {
+      game.nightSubPhase = null;
+    }
+
     if (nextPhase === PHASES.DAY_DISCUSSION) {
       game.dayNumber += 1;
     } else if (nextPhase === PHASES.NIGHT) {
@@ -152,38 +158,57 @@ class GameStateService {
   }
 
   /**
+   * Updates the night subphase (e.g. WEREWOLF or VILLAGER) with an authoritative deadline.
+   */
+  setNightSubPhase(gameId, subPhase, durationSeconds = null) {
+    const game = this.gamesById.get(gameId);
+    if (!game) {
+      throw new Error("Active game not found");
+    }
+
+    game.nightSubPhase = subPhase;
+    game.phaseStartedAt = Date.now();
+    game.phaseDeadline = durationSeconds ? Date.now() + durationSeconds * 1000 : null;
+
+    return this.getPublicGameState(gameId);
+  }
+
+  /**
    * Evaluates victory conditions per system.md Section 5.
    */
   checkVictoryConditions(game) {
     const livingPlayers = game.players.filter((p) => p.status === PLAYER_STATUS.ALIVE);
 
-    let livingWerewolves = 0;
-    let livingNonWerewolves = 0;
+    // Use faction field — Minion has WEREWOLF faction; Doppelganger faction updates upon inheritance.
+    let livingWerewolveSide = 0;
+    let livingVillageSide = 0;
 
     for (const player of livingPlayers) {
       const roleAssignment = game.roleAssignments.get(player.id);
-      if (roleAssignment?.role === ROLES.WEREWOLF) {
-        livingWerewolves += 1;
+      const faction = roleAssignment?.faction;
+      if (faction === FACTIONS.WEREWOLF) {
+        livingWerewolveSide += 1;
       } else {
-        livingNonWerewolves += 1;
+        // Village + Independent both count as non-werewolf for parity purposes
+        livingVillageSide += 1;
       }
     }
 
-    // 1. Village Victory: No living Werewolves
-    if (livingWerewolves === 0) {
+    // 1. Village Victory: No living werewolf-faction players
+    if (livingWerewolveSide === 0) {
       return {
         gameOver: true,
         winner: FACTIONS.VILLAGE,
-        reason: "All Werewolves have been eliminated. The Village is safe once more!",
+        reason: "All Werewolves and their allies have been eliminated. The Village is safe once more!",
       };
     }
 
-    // 2. Werewolf Parity Victory: livingWerewolves >= livingNonWerewolves
-    if (livingWerewolves >= livingNonWerewolves) {
+    // 2. Werewolf Parity Victory: werewolf side >= village side
+    if (livingWerewolveSide >= livingVillageSide) {
       return {
         gameOver: true,
         winner: FACTIONS.WEREWOLF,
-        reason: `The Werewolves have reached parity (${livingWerewolves} beasts vs ${livingNonWerewolves} villagers) and overpowered the town!`,
+        reason: `The Werewolf pack has reached parity (${livingWerewolveSide} vs ${livingVillageSide}) and overpowered the town!`,
       };
     }
 

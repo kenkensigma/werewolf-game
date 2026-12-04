@@ -1,0 +1,310 @@
+/* Cursed Stickman Cutscene Styles */
+
+.cursed-cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(8, 2, 3, 0.96);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: cursedFadeIn 0.4s ease-out forwards;
+}
+
+@keyframes cursedFadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.cursed-stage-container {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  aspect-ratio: 16 / 9;
+  background: radial-gradient(circle at 50% 25%, #3b070c 0%, #150204 70%, #080102 100%);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 50px rgba(220, 38, 38, 0.35), 0 20px 40px rgba(0, 0, 0, 0.9);
+  border: 2px solid rgba(220, 38, 38, 0.45);
+}
+
+.cursed-cutscene-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cursed-blood-moon {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fca5a5 0%, #ef4444 45%, #7f1d1d 95%);
+  box-shadow: 0 0 60px rgba(239, 68, 68, 0.75), 0 0 120px rgba(185, 28, 28, 0.4);
+  animation: bloodMoonAuraPulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes bloodMoonAuraPulse {
+  0% { transform: translateX(-50%) scale(1); filter: brightness(1); }
+  100% { transform: translateX(-50%) scale(1.06); filter: brightness(1.25); }
+}
+
+.cursed-blood-clouds {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 40%, rgba(220, 38, 38, 0.15) 0%, transparent 60%);
+  opacity: 0.8;
+  animation: cloudDrift 15s linear infinite alternate;
+}
+
+@keyframes cloudDrift {
+  0% { transform: translateX(-20px); }
+  100% { transform: translateX(20px); }
+}
+
+.cursed-cinematic-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 50%, rgba(8, 2, 3, 0.8) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cursed-frame-border {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cursed-svg-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Screen Flashes */
+.claw-red-flash {
+  animation: clawFlash 0.35s ease-out;
+}
+
+@keyframes clawFlash {
+  0% { box-shadow: inset 0 0 120px rgba(239, 68, 68, 0.9); }
+  100% { box-shadow: none; }
+}
+
+.lightning-white-flash {
+  animation: lightningFlash 0.4s ease-out;
+}
+
+@keyframes lightningFlash {
+  0% { box-shadow: inset 0 0 140px rgba(255, 255, 255, 0.95); }
+  50% { box-shadow: inset 0 0 90px rgba(239, 68, 68, 0.8); }
+  100% { box-shadow: none; }
+}
+
+/* Animation Steps */
+.claw-slash-group {
+  animation: clawSlashAnim 0.35s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+}
+
+@keyframes clawSlashAnim {
+  0% { stroke-dasharray: 400; stroke-dashoffset: 400; opacity: 1; }
+  80% { opacity: 1; stroke-dashoffset: 0; }
+  100% { opacity: 0; stroke-dashoffset: 0; }
+}
+
+.crimson-lightning {
+  animation: lightningFlicker 0.45s ease-out forwards;
+}
+
+@keyframes lightningFlicker {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  40% { opacity: 0.2; }
+  60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.violent-tremor {
+  animation: tremorShake 0.1s linear infinite;
+}
+
+@keyframes tremorShake {
+  0% { transform: translate(-3px, 1px); }
+  25% { transform: translate(3px, -2px); }
+  50% { transform: translate(-2px, -1px); }
+  75% { transform: translate(2px, 2px); }
+  100% { transform: translate(0, 0); }
+}
+
+.epic-howl-pose {
+  animation: beastHowlSway 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes beastHowlSway {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(-4px) rotate(-1.5deg); }
+}
+
+.howl-ring {
+  transform-origin: 0 -30px;
+  animation: howlWave 1.8s ease-out infinite;
+}
+
+.howl-ring.ring-1 { animation-delay: 0s; }
+.howl-ring.ring-2 { animation-delay: 0.3s; }
+.howl-ring.ring-3 { animation-delay: 0.6s; }
+
+@keyframes howlWave {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Narrative Card */
+.cursed-narrative-card {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 620px;
+  background: rgba(24, 5, 8, 0.95);
+  border: 1px solid rgba(220, 38, 38, 0.6);
+  border-radius: 8px;
+  padding: 18px 24px;
+  text-align: center;
+  z-index: 10;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+  animation: cursedCardUp 0.4s ease-out forwards;
+}
+
+@keyframes cursedCardUp {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.card-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  background: rgba(220, 38, 38, 0.25);
+  color: #fca5a5;
+  border: 1px solid rgba(220, 38, 38, 0.45);
+}
+
+.card-title {
+  margin: 0 0 6px 0;
+  font-size: 22px;
+  color: #ef4444;
+}
+
+.card-desc {
+  margin: 0 0 16px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e4e4e7;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.gothic-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: 0.02em;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+  user-select: none;
+}
+
+.gothic-btn.gothic-btn-outline,
+.gothic-btn-outline {
+  background: rgba(30, 10, 15, 0.75);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fee2e2;
+  backdrop-filter: blur(8px);
+}
+
+.gothic-btn.gothic-btn-outline:hover,
+.gothic-btn-outline:hover {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #f87171;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.gothic-btn-red {
+  background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+  border: 1px solid #ef4444;
+  color: #fff;
+  padding: 8px 20px;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.gothic-btn-red:hover {
+  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.6);
+}
+
+.gothic-btn:active {
+  transform: translateY(0);
+}
+
+/* Header Controls */
+.cursed-cutscene-header {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 20;
+}
+
+.cursed-icon-btn,
+.cursed-skip-btn {
+  background: rgba(30, 5, 8, 0.85);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  color: #fca5a5;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cursed-icon-btn:hover,
+.cursed-skip-btn:hover {
+  background: rgba(220, 38, 38, 0.4);
+  border-color: #ef4444;
+}

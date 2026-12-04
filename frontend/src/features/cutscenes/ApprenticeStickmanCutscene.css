@@ -1,0 +1,279 @@
+/* Apprentice Stickman Cutscene Styles */
+
+.apprentice-cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(2, 6, 23, 0.95);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: apprenticeFadeIn 0.4s ease-out forwards;
+}
+
+@keyframes apprenticeFadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.apprentice-stage-container {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  aspect-ratio: 16 / 9;
+  background: radial-gradient(circle at 50% 25%, #1e1b4b 0%, #0c102b 65%, #020617 100%);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 50px rgba(56, 189, 248, 0.35), 0 20px 40px rgba(0, 0, 0, 0.9);
+  border: 2px solid rgba(56, 189, 248, 0.45);
+}
+
+.apprentice-cutscene-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.apprentice-aurora-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60%;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.25) 0%, rgba(99, 102, 241, 0.15) 50%, transparent 100%);
+  filter: blur(30px);
+  animation: auroraShift 8s ease-in-out infinite alternate;
+}
+
+@keyframes auroraShift {
+  0% { transform: translateY(-10px) scaleY(1); opacity: 0.6; }
+  100% { transform: translateY(10px) scaleY(1.2); opacity: 0.9; }
+}
+
+.apprentice-cosmic-stars {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    radial-gradient(1.5px 1.5px at 70px 40px, #ffffff, transparent),
+    radial-gradient(2px 2px at 150px 100px, #38bdf8, transparent),
+    radial-gradient(1px 1px at 300px 50px, #bae6fd, transparent),
+    radial-gradient(2px 2px at 480px 80px, #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 620px 30px, #818cf8, transparent),
+    radial-gradient(2px 2px at 740px 90px, #38bdf8, transparent);
+  opacity: 0.85;
+}
+
+.apprentice-cinematic-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(2, 6, 23, 0.8) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.apprentice-frame-border {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.apprentice-svg-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Screen Flashes */
+.astral-sight-flash {
+  animation: astralFlash 0.45s ease-out;
+}
+
+@keyframes astralFlash {
+  0% { box-shadow: inset 0 0 140px rgba(56, 189, 248, 0.95); }
+  100% { box-shadow: none; }
+}
+
+/* Seer Spirit Descending */
+.spirit-hidden {
+  opacity: 0;
+  transform: translateY(-80px);
+}
+
+.spirit-descend {
+  animation: spiritFloatDown 1.4s ease-out forwards;
+}
+
+@keyframes spiritFloatDown {
+  0% { opacity: 0; transform: translateY(-70px); }
+  100% { opacity: 0.85; transform: translateY(0); }
+}
+
+/* Sacred Orb Animations */
+.sacred-orb-group {
+  transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.orb-starburst {
+  animation: starburstSpin 6s linear infinite;
+  transform-origin: 0 0;
+}
+
+@keyframes starburstSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.empowered-stance {
+  animation: seerGlowSway 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes seerGlowSway {
+  0% { transform: translateY(0); filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.5)); }
+  100% { transform: translateY(-4px); filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.8)); }
+}
+
+/* Narrative Card */
+.apprentice-narrative-card {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 620px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  border-radius: 8px;
+  padding: 18px 24px;
+  text-align: center;
+  z-index: 10;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+  animation: apprenticeCardUp 0.4s ease-out forwards;
+}
+
+@keyframes apprenticeCardUp {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.card-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  background: rgba(56, 189, 248, 0.25);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.card-title {
+  margin: 0 0 6px 0;
+  font-size: 22px;
+  color: #38bdf8;
+}
+
+.card-desc {
+  margin: 0 0 16px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e0f2fe;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.gothic-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: 0.02em;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+  user-select: none;
+}
+
+.gothic-btn.gothic-btn-outline,
+.gothic-btn-outline {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #f0f9ff;
+  backdrop-filter: blur(8px);
+}
+
+.gothic-btn.gothic-btn-outline:hover,
+.gothic-btn-outline:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.gothic-btn-cyan {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  border: 1px solid #38bdf8;
+  color: #fff;
+  padding: 8px 20px;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.gothic-btn-cyan:hover {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+}
+
+.gothic-btn:active {
+  transform: translateY(0);
+}
+
+/* Header Controls */
+.apprentice-cutscene-header {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 20;
+}
+
+.apprentice-icon-btn,
+.apprentice-skip-btn {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #bae6fd;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.apprentice-icon-btn:hover,
+.apprentice-skip-btn:hover {
+  background: rgba(56, 189, 248, 0.4);
+  border-color: #38bdf8;
+}

@@ -43,6 +43,42 @@ const roomConfigSchema = z.object({
     .min(0, "Witch count cannot be negative")
     .max(4, "Cannot exceed 4 Witches")
     .default(0),
+  mayorCount: z
+    .number()
+    .int("Mayor count must be an integer")
+    .min(0, "Mayor count cannot be negative")
+    .max(1, "Cannot exceed 1 Mayor")
+    .default(0),
+  alphaWolfCount: z
+    .number()
+    .int("Alpha Werewolf count must be an integer")
+    .min(0, "Alpha Werewolf count cannot be negative")
+    .max(2, "Cannot exceed 2 Alpha Werewolves")
+    .default(0),
+  apprenticeSeerCount: z
+    .number()
+    .int("Apprentice Seer count must be an integer")
+    .min(0, "Apprentice Seer count cannot be negative")
+    .max(2, "Cannot exceed 2 Apprentice Seers")
+    .default(0),
+  cursedCount: z
+    .number()
+    .int("Cursed count must be an integer")
+    .min(0, "Cursed count cannot be negative")
+    .max(2, "Cannot exceed 2 Cursed villagers")
+    .default(0),
+  doppelgangerCount: z
+    .number()
+    .int("Doppelganger count must be an integer")
+    .min(0, "Doppelganger count cannot be negative")
+    .max(1, "Cannot exceed 1 Doppelganger")
+    .default(0),
+  minionCount: z
+    .number()
+    .int("Goblin Minion count must be an integer")
+    .min(0, "Goblin Minion count cannot be negative")
+    .max(2, "Cannot exceed 2 Goblin Minions")
+    .default(0),
   troublemakerEnabled: z.boolean().default(false),
   discussionTimer: z
     .number()

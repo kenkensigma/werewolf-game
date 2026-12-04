@@ -6,6 +6,12 @@ const ROLES = Object.freeze({
   WITCH: "WITCH",
   VILLAGER: "VILLAGER",
   TROUBLEMAKER: "TROUBLEMAKER",
+  MAYOR: "MAYOR",
+  ALPHA_WOLF: "ALPHA_WOLF",
+  APPRENTICE_SEER: "APPRENTICE_SEER",
+  CURSED: "CURSED",
+  DOPPELGANGER: "DOPPELGANGER",
+  MINION: "MINION",
 });
 
 const FACTIONS = Object.freeze({
@@ -22,6 +28,12 @@ const ROLE_FACTIONS = Object.freeze({
   [ROLES.WITCH]: FACTIONS.VILLAGE,
   [ROLES.VILLAGER]: FACTIONS.VILLAGE,
   [ROLES.TROUBLEMAKER]: FACTIONS.INDEPENDENT,
+  [ROLES.MAYOR]: FACTIONS.VILLAGE,
+  [ROLES.ALPHA_WOLF]: FACTIONS.WEREWOLF,
+  [ROLES.APPRENTICE_SEER]: FACTIONS.VILLAGE,
+  [ROLES.CURSED]: FACTIONS.VILLAGE,
+  [ROLES.DOPPELGANGER]: FACTIONS.INDEPENDENT,
+  [ROLES.MINION]: FACTIONS.WEREWOLF,
 });
 
 const PLAYER_STATUS = Object.freeze({
@@ -41,6 +53,11 @@ const PHASES = Object.freeze({
   GAME_OVER: "GAME_OVER",
 });
 
+const NIGHT_SUBPHASES = Object.freeze({
+  WEREWOLF: "WEREWOLF",
+  VILLAGER: "VILLAGER",
+});
+
 const ACTION_TYPES = Object.freeze({
   WEREWOLF_ATTACK: "WEREWOLF_ATTACK",
   SEER_INVESTIGATE: "SEER_INVESTIGATE",
@@ -50,6 +67,7 @@ const ACTION_TYPES = Object.freeze({
   WITCH_HEAL: "WITCH_HEAL",
   WITCH_POISON: "WITCH_POISON",
   WITCH_SKIP: "WITCH_SKIP",
+  DOPPELGANGER_CHOOSE: "DOPPELGANGER_CHOOSE",
 });
 
 const SEER_RESULTS = Object.freeze({
@@ -142,6 +160,42 @@ const ROLE_METADATA = Object.freeze({
     description: "Weave chaos and deception. You claim sole victory if voted out by daytime execution.",
     colorAccent: "#C59B55",
   },
+  [ROLES.MAYOR]: {
+    name: "Mayor",
+    faction: FACTIONS.VILLAGE,
+    description: "The elected village leader. In the daytime tribunal, your vote counts as TWO votes (Double Vote) to break deadlocks.",
+    colorAccent: "#E5C07B",
+  },
+  [ROLES.ALPHA_WOLF]: {
+    name: "Alpha Werewolf",
+    faction: FACTIONS.WEREWOLF,
+    description: "The pack leader who walks in human disguise. You hunt with the wolves at night, but appear as 'NOT WEREWOLF' if divined by the Seer.",
+    colorAccent: "#B22222",
+  },
+  [ROLES.APPRENTICE_SEER]: {
+    name: "Apprentice Seer",
+    faction: FACTIONS.VILLAGE,
+    description: "A gifted mystic in training. If the village Seer is ever slain, you immediately awaken to inherit the divine power of sight.",
+    colorAccent: "#5C9DA6",
+  },
+  [ROLES.CURSED]: {
+    name: "Cursed",
+    faction: FACTIONS.VILLAGE,
+    description: "You believe you are an ordinary villager, but carry ancient wolf blood. If bitten by Werewolves at night, you survive and transform into a Werewolf!",
+    colorAccent: "#8E44AD",
+  },
+  [ROLES.DOPPELGANGER]: {
+    name: "Doppelganger",
+    faction: FACTIONS.INDEPENDENT,
+    description: "Bind your soul to a living player. When your chosen target is eliminated, you immediately inherit their secret role and faction!",
+    colorAccent: "#4A6984",
+  },
+  [ROLES.MINION]: {
+    name: "Goblin Minion",
+    faction: FACTIONS.WEREWOLF,
+    description: "Devoted minion of the Werewolf pack. You know who the wolves are and win if they win, but you register as 'NOT WEREWOLF' to the Seer. Scribe false rumors and protect your pack masters!",
+    colorAccent: "#27AE60",
+  },
 });
 
 module.exports = {
@@ -150,6 +204,7 @@ module.exports = {
   ROLE_FACTIONS,
   PLAYER_STATUS,
   PHASES,
+  NIGHT_SUBPHASES,
   ACTION_TYPES,
   SEER_RESULTS,
   SOCKET_EVENTS,

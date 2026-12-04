@@ -4,6 +4,7 @@ import "./GameHeader.css";
 
 export function GameHeader({
   phase,
+  nightSubPhase,
   dayNumber,
   nightNumber,
   phaseDeadline,
@@ -55,8 +56,16 @@ export function GameHeader({
     cycleLabel = `Day ${dayNumber || 1} Voting`;
     phaseClass = "phase-voting";
   } else if (phase === PHASES.NIGHT) {
-    phaseTitle = "The Hunt: Night Falls";
-    cycleLabel = `Night ${nightNumber || 1}`;
+    if (nightSubPhase === "WEREWOLF") {
+      phaseTitle = "The Hunt: Sesi Werewolf (14s)";
+      cycleLabel = `Malam ${nightNumber || 1} • Sesi 1/2`;
+    } else if (nightSubPhase === "VILLAGER") {
+      phaseTitle = "The Hunt: Sesi Peran Desa (14s)";
+      cycleLabel = `Malam ${nightNumber || 1} • Sesi 2/2`;
+    } else {
+      phaseTitle = "The Hunt: Night Falls";
+      cycleLabel = `Night ${nightNumber || 1}`;
+    }
     phaseClass = "phase-night";
   } else if (phase === PHASES.GAME_OVER) {
     phaseTitle = "Judgement Concluded";
@@ -117,18 +126,6 @@ export function GameHeader({
             title="Conclude discussion and open voting immediately"
           >
             Commence Voting
-          </button>
-        )}
-
-        {isHost && onDevTriggerVictory && (
-          <button
-            type="button"
-            className="gothic-btn gothic-btn-outline"
-            style={{ fontSize: "11px", padding: "4px 8px", minHeight: "32px" }}
-            onClick={() => onDevTriggerVictory("VILLAGE")}
-            title="Dev: Trigger Village Victory"
-          >
-            Dev: Village Win
           </button>
         )}
       </div>

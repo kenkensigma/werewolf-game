@@ -1,15 +1,39 @@
 import { getSocket } from "./socket.js";
 import { SOCKET_EVENTS, PHASES, PLAYER_STATUS } from "../constants/index.js";
 
-// WebRTC ICE Servers Configuration (Public STUN servers for peer discovery)
-const RTC_CONFIG = {
+// WebRTC ICE Servers Configuration
+// Fetched dynamically from backend so TURN servers can be swapped without rebuilding.
+// Fallback to STUN-only if fetch fails.
+const DEFAULT_RTC_CONFIG = {
   iceServers: [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
-    { urls: "stun:stun2.l.google.com:19302" },
     { urls: "stun:stun.cloudflare.com:3478" },
   ],
+  iceCandidatePoolSize: 4,
 };
+
+let cachedRtcConfig = null;
+
+async function fetchRtcConfig() {
+  if (cachedRtcConfig) return cachedRtcConfig;
+  try {
+    const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+    const res = await fetch(`${origin}/api/ice-servers`, { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      cachedRtcConfig = {
+        iceServers: data.iceServers,
+        iceCandidatePoolSize: data.iceCandidatePoolSize || 10,
+      };
+      console.log("[Voice] Loaded ICE config from backend:", cachedRtcConfig.iceServers.length, "servers");
+      return cachedRtcConfig;
+    }
+  } catch (err) {
+    console.warn("[Voice] Failed to fetch ICE config from backend, using fallback:", err.message);
+  }
+  return DEFAULT_RTC_CONFIG;
+}
 
 class VoiceChatService {
   constructor() {
@@ -95,6 +119,9 @@ class VoiceChatService {
     this.roomCode = roomCode;
     this.currentPlayerId = playerId;
 
+    // Pre-fetch ICE/TURN config from backend (runs in parallel with mic permission)
+    fetchRtcConfig().catch(() => {});
+
     try {
       // 1. Request microphone permission
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -149,9 +176,13 @@ class VoiceChatService {
           }
 
           // Initiate WebRTC peer connection with each existing peer in the room
-          peers?.forEach((peer) => {
-            this.createPeerConnection(peer.socketId, peer.playerId, true);
-          });
+          if (peers?.length) {
+            (async () => {
+              for (const peer of peers) {
+                await this.createPeerConnection(peer.socketId, peer.playerId, true);
+              }
+            })();
+          }
         }
       );
 
@@ -173,8 +204,8 @@ class VoiceChatService {
 
     // Another player joined voice -> create peer connection as receiver (wait for offer)
     socket.off(SOCKET_EVENTS.VOICE_PEER_JOINED);
-    socket.on(SOCKET_EVENTS.VOICE_PEER_JOINED, ({ socketId, playerId }) => {
-      this.createPeerConnection(socketId, playerId, false);
+    socket.on(SOCKET_EVENTS.VOICE_PEER_JOINED, async ({ socketId, playerId }) => {
+      await this.createPeerConnection(socketId, playerId, false);
     });
 
     // Signaling message received (Offer, Answer, or ICE Candidate)
@@ -226,12 +257,14 @@ class VoiceChatService {
    * Audio is played EXCLUSIVELY via HTMLAudioElement (most compatible).
    * WebAudio is only used for spatial gain/pan on top via a gain/panner chain.
    */
-  createPeerConnection(targetSocketId, targetPlayerId, isInitiator) {
+  async createPeerConnection(targetSocketId, targetPlayerId, isInitiator) {
     if (this.peers.has(targetSocketId)) {
       return this.peers.get(targetSocketId);
     }
 
-    const pc = new RTCPeerConnection(RTC_CONFIG);
+    // Fetch ICE config (uses cache after first fetch, falls back to STUN-only)
+    const rtcConfig = await fetchRtcConfig();
+    const pc = new RTCPeerConnection(rtcConfig);
     const socket = getSocket();
 
     // Add local mic audio tracks
@@ -241,7 +274,7 @@ class VoiceChatService {
       });
     }
 
-    // Send local ICE candidates to remote peer
+    // Send local ICE candidates to remote peer via signaling
     pc.onicecandidate = (event) => {
       if (event.candidate) {
         socket.emit(SOCKET_EVENTS.VOICE_SIGNAL, {
@@ -249,14 +282,40 @@ class VoiceChatService {
           signal: { candidate: event.candidate },
         });
       }
+      // null candidate = gathering complete
     };
 
     pc.onconnectionstatechange = () => {
-      console.log(`[Voice] Peer ${targetSocketId} connection state: ${pc.connectionState}`);
+      const state = pc.connectionState;
+      console.log(`[Voice] Peer ${targetSocketId} connection state: ${state}`);
+
+      // If connection failed, attempt an ICE restart (uses relay if direct failed)
+      if (state === "failed") {
+        console.warn(`[Voice] Peer ${targetSocketId} connection FAILED — attempting ICE restart`);
+        if (isInitiator) {
+          pc.createOffer({ iceRestart: true })
+            .then((offer) => pc.setLocalDescription(offer))
+            .then(() => {
+              socket.emit(SOCKET_EVENTS.VOICE_SIGNAL, {
+                to: targetSocketId,
+                signal: { sdp: pc.localDescription },
+              });
+            })
+            .catch((err) => console.warn("[Voice] ICE restart offer failed:", err));
+        }
+      }
     };
 
     pc.oniceconnectionstatechange = () => {
-      console.log(`[Voice] Peer ${targetSocketId} ICE state: ${pc.iceConnectionState}`);
+      const iceState = pc.iceConnectionState;
+      console.log(`[Voice] Peer ${targetSocketId} ICE state: ${iceState}`);
+      if (iceState === "failed") {
+        console.warn(`[Voice] Peer ${targetSocketId} ICE FAILED — likely blocked by symmetric NAT or firewall`);
+      }
+    };
+
+    pc.onicegatheringstatechange = () => {
+      console.log(`[Voice] Peer ${targetSocketId} ICE gathering: ${pc.iceGatheringState}`);
     };
 
     // When remote audio track arrives
@@ -343,7 +402,7 @@ class VoiceChatService {
   async handleSignal(fromSocketId, signal) {
     let peerRecord = this.peers.get(fromSocketId);
     if (!peerRecord) {
-      peerRecord = this.createPeerConnection(fromSocketId, null, false);
+      peerRecord = await this.createPeerConnection(fromSocketId, null, false);
     }
     const pc = peerRecord.peerConnection;
     const socket = getSocket();

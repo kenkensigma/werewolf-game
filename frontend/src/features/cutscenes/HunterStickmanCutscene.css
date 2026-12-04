@@ -1,0 +1,568 @@
+/* ==========================================================================
+   HUNTER STICKMAN CUTSCENE — GOTHIC CINEMATIC OVERLAY
+   ========================================================================== */
+
+.hunter-cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(8, 8, 10, 0.94);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: cutsceneFadeIn 0.35s ease-out forwards;
+}
+
+@keyframes cutsceneFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Fullscreen muzzle flash flare */
+.hunter-cutscene-overlay.muzzle-flash-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 35% 65%, rgba(254, 240, 138, 0.4), transparent 70%);
+  pointer-events: none;
+  animation: flashDecay 0.35s ease-out forwards;
+}
+
+@keyframes flashDecay {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.hunter-stage-container {
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  min-height: 480px;
+  aspect-ratio: 16 / 9;
+  background: #0f1015;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(198, 166, 107, 0.3);
+  display: flex;
+  flex-direction: column;
+}
+
+.hunter-stage-container.bullseye {
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(198, 166, 107, 0.25), 0 0 0 1px rgba(198, 166, 107, 0.4);
+}
+
+.hunter-stage-container.blunder {
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(141, 52, 59, 0.35), 0 0 0 1px rgba(141, 52, 59, 0.5);
+}
+
+/* --------------------------------------------------------------------------
+   Atmospheric Sky & Moon (z-index: 1)
+   -------------------------------------------------------------------------- */
+
+.cutscene-sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 75% 25%, #1e2638 0%, #0d0f14 65%, #050608 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.full-moon {
+  position: absolute;
+  top: 12%;
+  right: 18%;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdfa 40%, #f0e8d9 75%, #cbd5e1 100%);
+  box-shadow: 0 0 45px rgba(240, 232, 217, 0.75), 0 0 100px rgba(120, 137, 166, 0.45);
+}
+
+.moon-glow {
+  position: absolute;
+  top: 5%;
+  right: 12%;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(203, 213, 225, 0.15) 0%, transparent 70%);
+}
+
+.drifting-clouds {
+  position: absolute;
+  width: 200%;
+  height: 60px;
+  background: linear-gradient(90deg, transparent, rgba(30, 41, 59, 0.3), rgba(51, 65, 85, 0.4), transparent);
+  filter: blur(8px);
+}
+
+.cloud-1 {
+  top: 18%;
+  animation: cloudDrift 28s linear infinite;
+}
+
+.cloud-2 {
+  top: 26%;
+  animation: cloudDrift 38s linear infinite reverse;
+}
+
+@keyframes cloudDrift {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0%);
+  }
+}
+
+.cinematic-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.gothic-frame-border {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(198, 166, 107, 0.25);
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* --------------------------------------------------------------------------
+   SVG Stage (z-index: 5) — ALWAYS visible & guaranteed 100% full stretch
+   -------------------------------------------------------------------------- */
+
+.cutscene-svg-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* HUNTER ANIMATIONS */
+.hunter-character-group {
+  transition: transform 0.3s ease;
+}
+
+.hunter-cloak {
+  transform-origin: 0% 0%;
+  animation: cloakWave 2s ease-in-out infinite alternate;
+}
+
+@keyframes cloakWave {
+  0% {
+    transform: rotate(0deg) skewX(0deg);
+  }
+  100% {
+    transform: rotate(-6deg) skewX(-4deg);
+  }
+}
+
+.hunter-weapon-group {
+  transform-origin: 0px 35px;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hunter-weapon-group.step-0 {
+  transform: rotate(-10deg);
+}
+
+.hunter-weapon-group.step-1 {
+  transform: rotate(0deg);
+}
+
+.hunter-weapon-group.step-2 {
+  animation: gunKickback 0.28s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@keyframes gunKickback {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: translate(-14px, 3px) rotate(-6deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.muzzle-flash-bundle {
+  animation: muzzleFlashPop 0.2s ease-out forwards;
+}
+
+@keyframes muzzleFlashPop {
+  0% {
+    transform: translate(118px, 34px) scale(0.3);
+    opacity: 0;
+  }
+  30% {
+    transform: translate(118px, 34px) scale(1.3);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(118px, 34px) scale(1);
+    opacity: 0.9;
+  }
+}
+
+.smoke-puff-1 {
+  animation: smokePuffFloat 0.8s ease-out forwards;
+}
+
+.smoke-puff-2 {
+  animation: smokePuffFloat 1.2s ease-out forwards 0.1s;
+}
+
+@keyframes smokePuffFloat {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(30px, -22px) scale(1.6);
+    opacity: 0;
+  }
+}
+
+.sweatdrop-fx {
+  animation: sweatDropDrip 0.9s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+@keyframes sweatDropDrip {
+  0% {
+    transform: translate(18px, -4px) scale(0.6);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(18px, 16px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* BULLET PROJECTILE */
+.bullet-projectile-path {
+  animation: bulletStreak 0.25s linear forwards;
+}
+
+@keyframes bulletStreak {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.1);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+}
+
+/* WEREWOLF TARGET (BULLSEYE) */
+.wolf-character-group {
+  transform-origin: 20px 125px;
+  transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.wolf-character-group.step-3,
+.wolf-character-group.step-4 {
+  transform: translate(25px, 20px) rotate(78deg);
+}
+
+.impact-burst-wolf {
+  animation: wolfImpactBurst 0.4s ease-out forwards;
+}
+
+@keyframes wolfImpactBurst {
+  0% {
+    transform: translate(0, 40px) scale(0.2);
+    opacity: 0;
+  }
+  40% {
+    transform: translate(0, 40px) scale(1.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 40px) scale(1);
+    opacity: 0.85;
+  }
+}
+
+/* VILLAGER TARGET (BLUNDER) */
+.villager-character-group {
+  transform-origin: 10px 125px;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.villager-character-group.step-3,
+.villager-character-group.step-4 {
+  transform: translate(30px, 35px) rotate(88deg);
+}
+
+.pitchfork-group {
+  transform-origin: 20px 70px;
+  transition: transform 0.35s ease-out;
+}
+
+.pitchfork-group.step-3,
+.pitchfork-group.step-4 {
+  transform: rotate(-65deg) translate(-25px, 20px);
+}
+
+.shock-marks {
+  animation: shockPopMark 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes shockPopMark {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* GUARD DEFLECT */
+.guard-character-group.step-3 .shield-spark-ring,
+.guard-character-group.step-4 .shield-spark-ring {
+  animation: shieldSparkBurst 0.5s ease-out forwards;
+}
+
+@keyframes shieldSparkBurst {
+  0% {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Narrative Card (z-index: 10)
+   -------------------------------------------------------------------------- */
+
+.cutscene-narrative-card {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: linear-gradient(180deg, rgba(16, 17, 20, 0.75) 0%, rgba(16, 17, 20, 0.98) 40%);
+  padding: 22px 28px 18px;
+  border-top: 1px solid rgba(198, 166, 107, 0.3);
+  transform: translateY(105%);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cutscene-narrative-card.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.card-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cutscene-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.badge-bullseye {
+  background: rgba(198, 166, 107, 0.2);
+  color: #fef08a;
+  border: 1px solid rgba(198, 166, 107, 0.5);
+}
+
+.badge-blunder {
+  background: rgba(141, 52, 59, 0.25);
+  color: #fca5a5;
+  border: 1px solid rgba(141, 52, 59, 0.6);
+}
+
+.badge-deflected {
+  background: rgba(120, 149, 122, 0.25);
+  color: #86efac;
+  border: 1px solid rgba(120, 149, 122, 0.6);
+}
+
+.badge-night {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+.cutscene-headline {
+  font-size: 24px;
+  color: #f0e8d9;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.cutscene-detail {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #a7a2a0;
+  margin: 0;
+}
+
+.name-hunter {
+  color: #c6a66b;
+}
+
+.name-wolf {
+  color: #f87171;
+}
+
+.name-innocent {
+  color: #38bdf8;
+}
+
+.name-target {
+  color: #e2e8f0;
+}
+
+.cutscene-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.cutscene-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cutscene-btn.btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid #4b5563;
+  color: #d1d5db;
+}
+
+.cutscene-btn.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.cutscene-btn.btn-primary {
+  background: linear-gradient(180deg, #c6a66b 0%, #a48143 100%);
+  border: 1px solid #fef08a;
+  color: #101114;
+  box-shadow: 0 4px 14px rgba(198, 166, 107, 0.3);
+}
+
+.cutscene-btn.btn-primary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   Top Controls (z-index: 20)
+   -------------------------------------------------------------------------- */
+
+.cutscene-top-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 20;
+}
+
+.ctrl-icon-btn,
+.ctrl-skip-btn {
+  background: rgba(16, 17, 20, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f0e8d9;
+  border-radius: 6px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: all 0.2s ease;
+}
+
+.ctrl-icon-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.ctrl-skip-btn {
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ctrl-icon-btn:hover,
+.ctrl-skip-btn:hover {
+  background: rgba(198, 166, 107, 0.2);
+  border-color: #c6a66b;
+}
+
+@media (max-width: 640px) {
+  .hunter-stage-container {
+    min-height: 440px;
+  }
+
+  .cutscene-headline {
+    font-size: 18px;
+  }
+
+  .cutscene-detail {
+    font-size: 12px;
+  }
+
+  .cutscene-action-row {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .cutscene-btn {
+    width: 100%;
+    text-align: center;
+  }
+}

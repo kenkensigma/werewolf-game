@@ -91,7 +91,25 @@
   color: var(--color-parchment);
   max-width: 680px;
   line-height: 1.5;
-  margin: 0;
+  margin: 0 0 1rem;
+}
+
+.victory-cinema-bar {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.watch-cinema-btn {
+  font-size: 0.95rem;
+  padding: 0.65rem 1.75rem;
+  box-shadow: 0 4px 16px rgba(198, 166, 107, 0.35);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.watch-cinema-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(198, 166, 107, 0.55);
 }
 
 /* Match Stats Bar */
@@ -338,6 +356,182 @@
   font-size: 0.95rem;
   color: var(--color-parchment-dim);
   padding: 0.5rem 0;
+}
+
+/* ==========================================================================
+   HUNTER CHRONICLE & MVP CUTSCENE CARDS
+   ========================================================================== */
+
+.hunter-chronicle-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  background: rgba(16, 17, 21, 0.6);
+  border: 1px solid rgba(198, 166, 107, 0.25);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.chronicle-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.chronicle-title-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.chronicle-badge {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: rgba(198, 166, 107, 0.15);
+  color: var(--color-gold);
+  border: 1px solid rgba(198, 166, 107, 0.4);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.chronicle-title {
+  font-size: 1.35rem;
+  color: var(--color-gold);
+  margin: 0;
+}
+
+.chronicle-desc {
+  font-size: 0.9rem;
+  color: var(--color-parchment-dim);
+  margin: 0;
+}
+
+.hunter-shots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.hunter-shot-card {
+  background: rgba(25, 26, 31, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.hunter-shot-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(198, 166, 107, 0.4);
+}
+
+.hunter-shot-card.outcome-bullseye {
+  border-color: rgba(198, 166, 107, 0.4);
+  box-shadow: 0 4px 16px rgba(198, 166, 107, 0.1);
+}
+
+.hunter-shot-card.outcome-blunder {
+  border-color: rgba(141, 52, 59, 0.4);
+  box-shadow: 0 4px 16px rgba(141, 52, 59, 0.1);
+}
+
+.shot-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.shot-night-tag {
+  font-size: 0.75rem;
+  color: var(--color-parchment-dim);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.shot-status-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.badge-bullseye {
+  background: rgba(198, 166, 107, 0.2);
+  color: #fef08a;
+  border: 1px solid rgba(198, 166, 107, 0.5);
+}
+
+.badge-blunder {
+  background: rgba(141, 52, 59, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(141, 52, 59, 0.5);
+}
+
+.badge-deflected {
+  background: rgba(120, 149, 122, 0.2);
+  color: #86efac;
+  border: 1px solid rgba(120, 149, 122, 0.5);
+}
+
+.shot-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.shot-actors {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.actor-hunter {
+  color: var(--color-gold);
+}
+
+.actor-arrow {
+  color: var(--color-parchment-dim);
+  font-size: 0.8rem;
+}
+
+.actor-target {
+  color: #ffffff;
+}
+
+.actor-target-role {
+  font-size: 0.8rem;
+  color: var(--color-parchment-dim);
+}
+
+.watch-cutscene-btn {
+  background: rgba(198, 166, 107, 0.15);
+  border: 1px solid rgba(198, 166, 107, 0.35);
+  color: #fef08a;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  transition: all 0.2s ease;
+  margin-top: 0.25rem;
+}
+
+.watch-cutscene-btn:hover {
+  background: var(--color-gold);
+  color: #101114;
+  border-color: #fef08a;
 }
 
 @media (max-width: 640px) {

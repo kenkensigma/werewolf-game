@@ -1,0 +1,298 @@
+/* ==========================================================================
+   TROUBLEMAKER STICKMAN CUTSCENE — SOLO VICTORY CELEBRATION
+   ========================================================================== */
+
+.troublemaker-cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(10, 6, 18, 0.95);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: cutsceneFadeIn 0.35s ease-out forwards;
+}
+
+.troublemaker-cutscene-overlay.confetti-mode-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.25), transparent 75%);
+  pointer-events: none;
+  animation: flashDecay 0.5s ease-out forwards;
+}
+
+.troublemaker-stage-container {
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  min-height: 480px;
+  aspect-ratio: 16 / 9;
+  background: #110920;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(168, 85, 247, 0.4), 0 0 0 1px rgba(234, 179, 8, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+/* --------------------------------------------------------------------------
+   Sky & Spotlight
+   -------------------------------------------------------------------------- */
+
+.tm-cutscene-sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, #3b0764 0%, #17072b 55%, #080310 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tm-spotlight {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 380px;
+  height: 480px;
+  background: linear-gradient(180deg, rgba(234, 179, 8, 0.35) 0%, rgba(168, 85, 247, 0.15) 60%, transparent 100%);
+  clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
+  pointer-events: none;
+}
+
+.tm-cinematic-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tm-frame-border {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* --------------------------------------------------------------------------
+   SVG Stage
+   -------------------------------------------------------------------------- */
+
+.tm-svg-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* TROUBLEMAKER MOTIONS */
+.troublemaker-char-group {
+  transition: transform 0.3s ease;
+}
+
+.troublemaker-char-group.step-2,
+.troublemaker-char-group.step-3,
+.troublemaker-char-group.step-4 {
+  animation: trollFlossDance 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes trollFlossDance {
+  0% {
+    transform: translate(0, 0) rotate(-6deg);
+  }
+  50% {
+    transform: translate(0, -6px) rotate(0deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(6deg);
+  }
+}
+
+.deal-with-it-shades {
+  animation: shadesDrop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes shadesDrop {
+  0% {
+    transform: translate(0, -45px);
+    opacity: 0;
+  }
+  70% {
+    transform: translate(0, 6px);
+  }
+  100% {
+    transform: translate(0, 4px);
+    opacity: 1;
+  }
+}
+
+.troublemaker-arms {
+  transform-origin: 0px 30px;
+  transition: transform 0.3s ease;
+}
+
+.troublemaker-arms.step-2,
+.troublemaker-arms.step-3,
+.troublemaker-arms.step-4 {
+  animation: armWavePopper 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes armWavePopper {
+  0% {
+    transform: rotate(-15deg);
+  }
+  100% {
+    transform: rotate(15deg);
+  }
+}
+
+/* CONFETTI BURST ANIMATIONS */
+.confetti-fountain rect,
+.confetti-fountain circle {
+  animation: confettiFall 2.4s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+}
+
+.conf-1 { animation-delay: 0.05s; }
+.conf-2 { animation-delay: 0.15s; }
+.conf-3 { animation-delay: 0.25s; }
+.conf-4 { animation-delay: 0.1s; }
+.conf-5 { animation-delay: 0.3s; }
+.conf-6 { animation-delay: 0.2s; }
+.conf-7 { animation-delay: 0.35s; }
+.conf-8 { animation-delay: 0.4s; }
+.conf-9 { animation-delay: 0.18s; }
+
+@keyframes confettiFall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(sin(1) * 60px), 180px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Narrative Card
+   -------------------------------------------------------------------------- */
+
+.troublemaker-narrative-card {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: linear-gradient(180deg, rgba(17, 9, 32, 0.75) 0%, rgba(17, 9, 32, 0.98) 40%);
+  padding: 22px 28px 18px;
+  border-top: 1px solid rgba(234, 179, 8, 0.35);
+  transform: translateY(105%);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.troublemaker-narrative-card.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.tm-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.badge-triumph {
+  background: rgba(234, 179, 8, 0.25);
+  color: #fef08a;
+  border: 1px solid rgba(234, 179, 8, 0.6);
+}
+
+.badge-role {
+  background: rgba(168, 85, 247, 0.25);
+  color: #d8b4fe;
+  border: 1px solid rgba(168, 85, 247, 0.6);
+}
+
+.tm-headline {
+  font-size: 24px;
+  color: #fef08a;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.tm-detail {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #e9d5ff;
+  margin: 0;
+}
+
+.tm-name-hero {
+  color: #fde047;
+}
+
+.tm-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.tm-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tm-btn.btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid #7e22ce;
+  color: #d8b4fe;
+}
+
+.tm-btn.btn-secondary:hover {
+  background: rgba(168, 85, 247, 0.15);
+  color: #ffffff;
+}
+
+.tm-btn.btn-primary {
+  background: linear-gradient(180deg, #eab308 0%, #ca8a04 100%);
+  border: 1px solid #fef08a;
+  color: #1a0b2e;
+  box-shadow: 0 4px 14px rgba(234, 179, 8, 0.35);
+}
+
+.tm-btn.btn-primary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.tm-top-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 20;
+}

@@ -1,0 +1,441 @@
+/* ==========================================================================
+   GUARD STICKMAN CUTSCENE — GOTHIC SANCTUARY OVERLAY
+   ========================================================================== */
+
+.guard-cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(8, 8, 10, 0.94);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: cutsceneFadeIn 0.35s ease-out forwards;
+}
+
+/* Screen flash when shield repels an attack */
+.guard-cutscene-overlay.shield-clash-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 45% 60%, rgba(254, 240, 138, 0.45), transparent 70%);
+  pointer-events: none;
+  animation: clashDecay 0.35s ease-out forwards;
+}
+
+@keyframes clashDecay {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.guard-stage-container {
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  min-height: 480px;
+  aspect-ratio: 16 / 9;
+  background: #0f1015;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(198, 166, 107, 0.3);
+  display: flex;
+  flex-direction: column;
+}
+
+.guard-stage-container.clash-mode {
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(234, 179, 8, 0.35), 0 0 0 1px rgba(234, 179, 8, 0.5);
+}
+
+.guard-stage-container.peace-mode {
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(120, 137, 166, 0.25), 0 0 0 1px rgba(120, 137, 166, 0.4);
+}
+
+/* --------------------------------------------------------------------------
+   Atmospheric Sky (z-index: 1)
+   -------------------------------------------------------------------------- */
+
+.guard-cutscene-sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 75% 25%, #182234 0%, #0d0f14 65%, #050608 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.guard-full-moon {
+  position: absolute;
+  top: 10%;
+  right: 18%;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdfa 40%, #fef08a 70%, #ca8a04 100%);
+  box-shadow: 0 0 45px rgba(254, 240, 138, 0.7), 0 0 110px rgba(198, 166, 107, 0.45);
+}
+
+.guard-moon-glow {
+  position: absolute;
+  top: 4%;
+  right: 12%;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(234, 179, 8, 0.15) 0%, transparent 70%);
+}
+
+.guard-cloud {
+  position: absolute;
+  width: 200%;
+  height: 60px;
+  background: linear-gradient(90deg, transparent, rgba(30, 41, 59, 0.3), rgba(51, 65, 85, 0.4), transparent);
+  filter: blur(8px);
+}
+
+.cloud-1 {
+  top: 16%;
+  animation: cloudDrift 28s linear infinite;
+}
+
+.cloud-2 {
+  top: 24%;
+  animation: cloudDrift 38s linear infinite reverse;
+}
+
+.guard-cinematic-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.guard-frame-border {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(198, 166, 107, 0.25);
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* --------------------------------------------------------------------------
+   SVG Stage (z-index: 5)
+   -------------------------------------------------------------------------- */
+
+.guard-svg-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Guard Character Motions */
+.guard-char-body {
+  transition: transform 0.35s ease;
+}
+
+.guard-shield-entity {
+  transform-origin: 0px 30px;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.guard-shield-entity.step-1,
+.guard-shield-entity.step-2 {
+  transform: translate(45px, 8px) scale(1.05);
+}
+
+.guard-shield-entity.step-3 {
+  animation: shieldBraceImpact 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@keyframes shieldBraceImpact {
+  0% {
+    transform: translate(45px, 8px) scale(1.05);
+  }
+  25% {
+    transform: translate(32px, 12px) scale(1.1) rotate(-4deg);
+  }
+  100% {
+    transform: translate(50px, 8px) scale(1.05) rotate(0deg);
+  }
+}
+
+.shield-radiance {
+  animation: holyPulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes holyPulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0.7;
+  }
+}
+
+/* Attacker Lunge & Recoil */
+.incoming-attacker {
+  transform-origin: 20px 125px;
+  transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.incoming-attacker.step-0 {
+  transform: translate(320px, 0);
+  opacity: 0;
+}
+
+.incoming-attacker.step-1,
+.incoming-attacker.step-2 {
+  transform: translate(110px, 0);
+  opacity: 1;
+}
+
+.incoming-attacker.step-3,
+.incoming-attacker.step-4 {
+  /* Bounced backwards onto ground on all fours snarling */
+  transform: translate(220px, 0) rotate(5deg);
+  opacity: 1;
+}
+
+.clash-sparks {
+  animation: sparkBurstWave 0.5s ease-out forwards;
+}
+
+@keyframes sparkBurstWave {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1.5);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+}
+
+/* TARGET POV MOTIONS */
+.rescued-target.step-1,
+.rescued-target.step-2 {
+  transform: translate(-30px, 20px) scale(0.95);
+}
+
+.rescued-target.step-3,
+.rescued-target.step-4 {
+  transform: translate(-45px, 20px);
+}
+
+.guard-savior-intercept {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.guard-savior-intercept.step-0 {
+  transform: translate(-80px, 10px);
+  opacity: 0;
+}
+
+.guard-savior-intercept.step-1,
+.guard-savior-intercept.step-2,
+.guard-savior-intercept.step-3,
+.guard-savior-intercept.step-4 {
+  transform: translate(60px, 10px);
+  opacity: 1;
+}
+
+.repelled-attacker {
+  transform-origin: 20px 125px;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.repelled-attacker.step-0 {
+  transform: translate(280px, 0);
+  opacity: 0;
+}
+
+.repelled-attacker.step-1,
+.repelled-attacker.step-2 {
+  transform: translate(110px, 0);
+  opacity: 1;
+}
+
+.repelled-attacker.step-3,
+.repelled-attacker.step-4 {
+  transform: translate(210px, 0) rotate(5deg);
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Narrative Card (z-index: 10)
+   -------------------------------------------------------------------------- */
+
+.guard-narrative-card {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: linear-gradient(180deg, rgba(16, 17, 20, 0.75) 0%, rgba(16, 17, 20, 0.98) 40%);
+  padding: 22px 28px 18px;
+  border-top: 1px solid rgba(198, 166, 107, 0.3);
+  transform: translateY(105%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guard-narrative-card.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.guard-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.badge-role {
+  background: rgba(198, 166, 107, 0.2);
+  color: #fef08a;
+  border: 1px solid rgba(198, 166, 107, 0.5);
+}
+
+.badge-deflect {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.5);
+}
+
+.badge-peace {
+  background: rgba(120, 137, 166, 0.2);
+  color: #93c5fd;
+  border: 1px solid rgba(120, 137, 166, 0.5);
+}
+
+.badge-pov {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+.guard-headline {
+  font-size: 24px;
+  color: #f0e8d9;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.guard-detail {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #a7a2a0;
+  margin: 0;
+}
+
+.guard-name-hero {
+  color: #fef08a;
+}
+
+.guard-name-target {
+  color: #38bdf8;
+}
+
+.guard-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.guard-btn,
+.gothic-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: 0.02em;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+  user-select: none;
+}
+
+.guard-btn.btn-secondary,
+.gothic-btn.gothic-btn-outline,
+.gothic-btn-outline {
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(198, 166, 107, 0.45);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+}
+
+.guard-btn.btn-secondary:hover,
+.gothic-btn.gothic-btn-outline:hover,
+.gothic-btn-outline:hover {
+  background: rgba(198, 166, 107, 0.22);
+  border-color: #fef08a;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.guard-btn.btn-primary,
+.gothic-btn.gothic-btn-gold,
+.gothic-btn-gold {
+  background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+  border: 1px solid #fef08a;
+  color: #0f1015;
+  box-shadow: 0 4px 16px rgba(234, 179, 8, 0.4);
+}
+
+.guard-btn.btn-primary:hover,
+.gothic-btn.gothic-btn-gold:hover,
+.gothic-btn-gold:hover {
+  background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(234, 179, 8, 0.6);
+}
+
+.guard-btn:active,
+.gothic-btn:active {
+  transform: translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   Top Controls (z-index: 20)
+   -------------------------------------------------------------------------- */
+
+.guard-top-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 20;
+}

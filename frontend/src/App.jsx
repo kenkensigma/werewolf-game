@@ -37,6 +37,15 @@ function App() {
   const [latestElimination, setLatestElimination] = useState(null);
   const [isRematching, setIsRematching] = useState(false);
   const [witchPotions, setWitchPotions] = useState({ healUsed: false, poisonUsed: false });
+  const [minionKnowledge, setMinionKnowledge] = useState(null); // { werewolves: [{id, displayName}] }
+  const [doppelgangerEvent, setDoppelgangerEvent] = useState(null); // { inheritedRole, message }
+  const [hunterShotResult, setHunterShotResult] = useState(null); // { outcome, hunterName, targetName, targetRole }
+  const [guardCutscene, setGuardCutscene] = useState(null); // { pov, outcome, guardName, targetName, wasAttacked }
+  const [witchCutscene, setWitchCutscene] = useState(null); // { mode, witchName, targetName }
+  const [cursedCutscene, setCursedCutscene] = useState(null); // { playerName }
+  const [doppelgangerCutscene, setDoppelgangerCutscene] = useState(null); // { displayName, inheritedRole }
+  const [mayorCutscene, setMayorCutscene] = useState(null); // { mayorName, targetName }
+  const [apprenticeCutscene, setApprenticeCutscene] = useState(null); // { displayName }
 
   // Resume stored session on mount if available
   useEffect(() => {
@@ -111,6 +120,15 @@ function App() {
       setSeerInvestigationResult(null);
       setLatestElimination(null);
       setWitchPotions({ healUsed: false, poisonUsed: false });
+      setMinionKnowledge(null);
+      setDoppelgangerEvent(null);
+      setHunterShotResult(null);
+      setGuardCutscene(null);
+      setWitchCutscene(null);
+      setCursedCutscene(null);
+      setDoppelgangerCutscene(null);
+      setMayorCutscene(null);
+      setApprenticeCutscene(null);
       audioService.playSfx(SFX_TYPES.GAME_START);
       audioService.playBgmForPhase(publicGameState.phase);
     };
@@ -120,20 +138,25 @@ function App() {
     };
 
     const handleGamePhase = (updatedGameState) => {
-      setGameState(updatedGameState);
-      if (updatedGameState.phase === PHASES.NIGHT) {
-        setSubmittedNightTargetId(null);
-        setLatestVotingResult(null);
-        audioService.playSfx(SFX_TYPES.WOLF_HOWL);
-      } else if (updatedGameState.phase === PHASES.NIGHT_1) {
-        audioService.playSfx(SFX_TYPES.WOLF_HOWL);
-      } else if (updatedGameState.phase === PHASES.DAY_DISCUSSION) {
-        setLatestVotingResult(null);
-        audioService.playSfx(SFX_TYPES.MORNING_DAWN);
-      } else if (updatedGameState.phase === PHASES.DAY_VOTING) {
-        audioService.playSfx(SFX_TYPES.GAVEL_STRIKE);
-      }
-      audioService.playBgmForPhase(updatedGameState.phase);
+      setGameState((prev) => {
+        const isNewPhase = prev?.phase !== updatedGameState.phase;
+        if (updatedGameState.phase === PHASES.NIGHT) {
+          if (isNewPhase) {
+            setSubmittedNightTargetId(null);
+            audioService.playSfx(SFX_TYPES.WOLF_HOWL);
+          }
+          setLatestVotingResult(null);
+        } else if (updatedGameState.phase === PHASES.NIGHT_1) {
+          audioService.playSfx(SFX_TYPES.WOLF_HOWL);
+        } else if (updatedGameState.phase === PHASES.DAY_DISCUSSION) {
+          setLatestVotingResult(null);
+          audioService.playSfx(SFX_TYPES.MORNING_DAWN);
+        } else if (updatedGameState.phase === PHASES.DAY_VOTING) {
+          audioService.playSfx(SFX_TYPES.GAVEL_STRIKE);
+        }
+        audioService.playBgmForPhase(updatedGameState.phase);
+        return updatedGameState;
+      });
     };
 
     const handleDiscussionMessage = (message) => {
@@ -176,6 +199,13 @@ function App() {
       setSeerInvestigationResult(null);
       setLatestElimination(null);
       setWitchPotions({ healUsed: false, poisonUsed: false });
+      setHunterShotResult(null);
+      setGuardCutscene(null);
+      setWitchCutscene(null);
+      setCursedCutscene(null);
+      setDoppelgangerCutscene(null);
+      setMayorCutscene(null);
+      setApprenticeCutscene(null);
       audioService.playBgm(BGM_TRACKS.LOBBY);
       if (room) {
         setCurrentRoom(room);
@@ -197,10 +227,56 @@ function App() {
       setSeerInvestigationResult(null);
       setLatestElimination(null);
       setWitchPotions({ healUsed: false, poisonUsed: false });
+      setMinionKnowledge(null);
+      setDoppelgangerEvent(null);
+      setHunterShotResult(null);
+      setGuardCutscene(null);
+      setWitchCutscene(null);
+      setCursedCutscene(null);
+      setDoppelgangerCutscene(null);
+      setMayorCutscene(null);
+      setApprenticeCutscene(null);
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
       setErrorMessage(reason || "You have been removed from the chamber.");
       audioService.playSfx(SFX_TYPES.DEATH_BELL);
       audioService.playBgm(BGM_TRACKS.LOBBY);
+    };
+
+    const handleMinionKnowledge = ({ werewolves }) => {
+      setMinionKnowledge({ werewolves });
+    };
+
+    const handleDoppelgangerInherited = ({ inheritedRole, message }) => {
+      setDoppelgangerEvent({ inheritedRole, message });
+      audioService.playSfx(SFX_TYPES.ROLE_REVEAL);
+    };
+
+    const handleHunterShotResult = (result) => {
+      setHunterShotResult(result);
+    };
+
+    const handleGuardCutscene = (data) => {
+      setGuardCutscene(data);
+    };
+
+    const handleWitchCutscene = (data) => {
+      setWitchCutscene(data);
+    };
+
+    const handleCursedCutscene = (data) => {
+      setCursedCutscene(data);
+    };
+
+    const handleDoppelgangerCutscene = (data) => {
+      setDoppelgangerCutscene(data);
+    };
+
+    const handleMayorCutscene = (data) => {
+      setMayorCutscene(data);
+    };
+
+    const handleApprenticeCutscene = (data) => {
+      setApprenticeCutscene(data);
     };
 
     socket.on("connect", handleConnect);
@@ -219,6 +295,15 @@ function App() {
     socket.on(SOCKET_EVENTS.GAME_OVER, handleGameOver);
     socket.on(SOCKET_EVENTS.GAME_REMATCH, handleGameRematch);
     socket.on(SOCKET_EVENTS.PLAYER_KICKED, handlePlayerKicked);
+    socket.on("game:minion-knowledge", handleMinionKnowledge);
+    socket.on("game:doppelganger-inherited", handleDoppelgangerInherited);
+    socket.on("game:hunterShotResult", handleHunterShotResult);
+    socket.on("game:guardCutscene", handleGuardCutscene);
+    socket.on("game:witchCutscene", handleWitchCutscene);
+    socket.on("game:cursedCutscene", handleCursedCutscene);
+    socket.on("game:doppelgangerCutscene", handleDoppelgangerCutscene);
+    socket.on("game:mayorCutscene", handleMayorCutscene);
+    socket.on("game:apprenticeCutscene", handleApprenticeCutscene);
 
     if (socket.connected) {
       handleConnect();
@@ -241,6 +326,15 @@ function App() {
       socket.off(SOCKET_EVENTS.GAME_OVER, handleGameOver);
       socket.off(SOCKET_EVENTS.GAME_REMATCH, handleGameRematch);
       socket.off(SOCKET_EVENTS.PLAYER_KICKED, handlePlayerKicked);
+      socket.off("game:minion-knowledge", handleMinionKnowledge);
+      socket.off("game:doppelganger-inherited", handleDoppelgangerInherited);
+      socket.off("game:hunterShotResult", handleHunterShotResult);
+      socket.off("game:guardCutscene", handleGuardCutscene);
+      socket.off("game:witchCutscene", handleWitchCutscene);
+      socket.off("game:cursedCutscene", handleCursedCutscene);
+      socket.off("game:doppelgangerCutscene", handleDoppelgangerCutscene);
+      socket.off("game:mayorCutscene", handleMayorCutscene);
+      socket.off("game:apprenticeCutscene", handleApprenticeCutscene);
     };
   }, []);
 
@@ -534,6 +628,22 @@ function App() {
     gameState.phase !== PHASES.LOBBY &&
     gameState.phase !== PHASES.ROLE_REVEAL &&
     gameState.phase !== PHASES.GAME_OVER;
+  const isSyncingGame = currentRoom && !gameState && currentRoom.status !== PHASES.LOBBY;
+
+  // Auto-request sync if in a room where a match has started but local gameState isn't set yet
+  useEffect(() => {
+    if (isSyncingGame) {
+      const socket = getSocket();
+      if (socket.connected) {
+        socket.emit("game:sync", {}, (res) => {
+          if (res?.success) {
+            if (res.game) setGameState(res.game);
+            if (res.privateRole) setPrivateRole(res.privateRole);
+          }
+        });
+      }
+    }
+  }, [isSyncingGame]);
 
   return (
     <div className="app-shell">
@@ -541,7 +651,7 @@ function App() {
       <AudioControlsWidget />
 
       <header className="header">
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, marginBottom: 8 }}>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, marginBottom: 8, flexWrap: "wrap" }}>
           <span className="title-badge">Multiplayer Engine</span>
           <div className={`status-pill status-${connectionStatus}`} style={{ fontSize: "11px", padding: "2px 8px" }}>
             <span className="status-indicator-dot" aria-hidden="true" />
@@ -573,6 +683,54 @@ function App() {
             onKickPlayer={handleKickPlayer}
             isStarting={isLoading}
           />
+        )}
+
+        {isSyncingGame && (
+          <div
+            className="gothic-panel"
+            style={{
+              textAlign: "center",
+              padding: "48px 24px",
+              maxWidth: "480px",
+              margin: "40px auto",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "16px",
+            }}
+          >
+            <div style={{ fontSize: "36px" }}>🕯️</div>
+            <h3 className="font-display" style={{ color: "var(--color-gold)", margin: 0 }}>
+              Entering Chamber Mists...
+            </h3>
+            <p className="font-editorial" style={{ color: "var(--color-parchment)", margin: 0, lineHeight: 1.6 }}>
+              The hunt is active. Aligning your spiritual connection with the chamber...
+            </p>
+            <div style={{ display: "flex", gap: "12px", marginTop: "12px" }}>
+              <button
+                type="button"
+                className="gothic-btn gothic-btn-gold"
+                onClick={() => {
+                  const socket = getSocket();
+                  socket.emit("game:sync", {}, (res) => {
+                    if (res?.success) {
+                      if (res.game) setGameState(res.game);
+                      if (res.privateRole) setPrivateRole(res.privateRole);
+                    }
+                  });
+                }}
+              >
+                Sync Now
+              </button>
+              <button
+                type="button"
+                className="gothic-btn gothic-btn-outline"
+                onClick={handleLeaveRoom}
+              >
+                Depart Chamber
+              </button>
+            </div>
+          </div>
         )}
 
         {isRoleRevealPhase && (
@@ -607,6 +765,22 @@ function App() {
             latestElimination={latestElimination}
             onDismissElimination={handleDismissElimination}
             witchPotions={witchPotions}
+            minionKnowledge={minionKnowledge}
+            doppelgangerEvent={doppelgangerEvent}
+            hunterShotResult={hunterShotResult}
+            onDismissHunterCutscene={() => setHunterShotResult(null)}
+            guardCutscene={guardCutscene}
+            onDismissGuardCutscene={() => setGuardCutscene(null)}
+            witchCutscene={witchCutscene}
+            onDismissWitchCutscene={() => setWitchCutscene(null)}
+            cursedCutscene={cursedCutscene}
+            onDismissCursedCutscene={() => setCursedCutscene(null)}
+            doppelgangerCutscene={doppelgangerCutscene}
+            onDismissDoppelgangerCutscene={() => setDoppelgangerCutscene(null)}
+            mayorCutscene={mayorCutscene}
+            onDismissMayorCutscene={() => setMayorCutscene(null)}
+            apprenticeCutscene={apprenticeCutscene}
+            onDismissApprenticeCutscene={() => setApprenticeCutscene(null)}
           />
         )}
 

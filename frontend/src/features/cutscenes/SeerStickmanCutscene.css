@@ -1,0 +1,301 @@
+/* ==========================================================================
+   SEER STICKMAN CUTSCENE — ASTRAL DIVINATION OVERLAY
+   ========================================================================== */
+
+.seer-cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(8, 8, 14, 0.94);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: cutsceneFadeIn 0.35s ease-out forwards;
+}
+
+.seer-cutscene-overlay.wolf-vision-flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.4), transparent 70%);
+  pointer-events: none;
+  animation: flashDecay 0.4s ease-out forwards;
+}
+
+.seer-cutscene-overlay.pure-vision-flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(196, 181, 253, 0.4), transparent 70%);
+  pointer-events: none;
+  animation: flashDecay 0.4s ease-out forwards;
+}
+
+.seer-stage-container {
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  min-height: 480px;
+  aspect-ratio: 16 / 9;
+  background: #0d0d16;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(99, 102, 241, 0.3);
+  display: flex;
+  flex-direction: column;
+}
+
+.seer-stage-container.wolf-vision {
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(239, 68, 68, 0.3), 0 0 0 1px rgba(239, 68, 68, 0.5);
+}
+
+.seer-stage-container.peace-vision {
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(167, 139, 250, 0.3), 0 0 0 1px rgba(167, 139, 250, 0.5);
+}
+
+/* --------------------------------------------------------------------------
+   Sky & Stars
+   -------------------------------------------------------------------------- */
+
+.seer-cutscene-sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 20%, #1e1b4b 0%, #0f0e1f 55%, #05050a 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.seer-full-moon {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f5f3ff 40%, #c4b5fd 75%, #6366f1 100%);
+  box-shadow: 0 0 50px rgba(196, 181, 253, 0.7), 0 0 120px rgba(99, 102, 241, 0.45);
+}
+
+.seer-cinematic-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.seer-frame-border {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* --------------------------------------------------------------------------
+   SVG Stage
+   -------------------------------------------------------------------------- */
+
+.seer-svg-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.orb-aura-pulse {
+  animation: crystalPulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes crystalPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+.inner-orb-vision {
+  animation: visionAppear 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes visionAppear {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.seer-character-group {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.seer-character-group.step-1,
+.seer-character-group.step-2 {
+  transform: translate(25px, 0);
+}
+
+.seer-character-group.step-3,
+.seer-character-group.step-4 {
+  /* Step back in alarm or lean forward */
+  transform: translate(-10px, 0);
+}
+
+.seer-hands {
+  transform-origin: 0px 32px;
+  transition: transform 0.35s ease;
+}
+
+.seer-hands.step-1,
+.seer-hands.step-2 {
+  transform: rotate(-10deg);
+}
+
+.seer-hands.step-3 {
+  transform: rotate(15deg);
+}
+
+/* --------------------------------------------------------------------------
+   Narrative Card
+   -------------------------------------------------------------------------- */
+
+.seer-narrative-card {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: linear-gradient(180deg, rgba(13, 13, 22, 0.75) 0%, rgba(13, 13, 22, 0.98) 40%);
+  padding: 22px 28px 18px;
+  border-top: 1px solid rgba(129, 140, 248, 0.3);
+  transform: translateY(105%);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seer-narrative-card.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.seer-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.badge-role {
+  background: rgba(129, 140, 248, 0.2);
+  color: #c4b5fd;
+  border: 1px solid rgba(129, 140, 248, 0.5);
+}
+
+.badge-wolf {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+.badge-pure {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.5);
+}
+
+.badge-private {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+.seer-headline {
+  font-size: 24px;
+  color: #f0e8d9;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.seer-detail {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #a7a2a0;
+  margin: 0;
+}
+
+.seer-target-wolf {
+  color: #f87171;
+}
+
+.seer-target-peace {
+  color: #86efac;
+}
+
+.seer-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.seer-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.seer-btn.btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid #4b5563;
+  color: #d1d5db;
+}
+
+.seer-btn.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.seer-btn.btn-primary {
+  background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%);
+  border: 1px solid #a5b4fc;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+}
+
+.seer-btn.btn-primary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.seer-top-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 20;
+}

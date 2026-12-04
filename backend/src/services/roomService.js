@@ -69,11 +69,7 @@ class RoomService {
       throw new Error(`Room with code "${cleanCode}" was not found`);
     }
 
-    if (room.status !== PHASES.LOBBY) {
-      throw new Error("This room is already in progress and cannot be joined");
-    }
-
-    // Check for reconnection using session token
+    // Check for reconnection using session token (always allowed for existing members, even if game is in progress)
     if (existingSessionToken && this.sessions.has(existingSessionToken)) {
       const session = this.sessions.get(existingSessionToken);
       if (session.roomCode === cleanCode) {
@@ -95,6 +91,11 @@ class RoomService {
           };
         }
       }
+    }
+
+    // New players can only join while room is in the lobby phase
+    if (room.status !== PHASES.LOBBY) {
+      throw new Error("This room is already in progress and cannot be joined");
     }
 
     // New player joining lobby
@@ -354,14 +355,31 @@ class RoomService {
     const connectedPlayers = room.players.filter((p) => p.isConnected).length;
 
     const werewolfCount = room.config.werewolfCount ?? 2;
+    const alphaWolfCount = room.config.alphaWolfCount ?? 0;
     const seerCount = room.config.seerCount ?? 1;
     const guardCount = room.config.guardCount ?? 2;
     const hunterCount = room.config.hunterCount ?? 2;
     const witchCount = room.config.witchCount ?? 0;
+    const mayorCount = room.config.mayorCount ?? 0;
+    const apprenticeSeerCount = room.config.apprenticeSeerCount ?? 0;
+    const cursedCount = room.config.cursedCount ?? 0;
+    const doppelgangerCount = room.config.doppelgangerCount ?? 0;
+    const minionCount = room.config.minionCount ?? 0;
     const troublemakerCount = room.config.troublemakerEnabled ? 1 : 0;
 
     const specialRolesTotal =
-      werewolfCount + seerCount + guardCount + hunterCount + witchCount + troublemakerCount;
+      werewolfCount +
+      alphaWolfCount +
+      seerCount +
+      guardCount +
+      hunterCount +
+      witchCount +
+      mayorCount +
+      apprenticeSeerCount +
+      cursedCount +
+      doppelgangerCount +
+      minionCount +
+      troublemakerCount;
     
     // Minimum players required to fit all roles and preserve at least 1 Villager
     const minPlayersRequired = specialRolesTotal + 1;

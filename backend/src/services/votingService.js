@@ -84,12 +84,15 @@ class VotingService {
     const tally = new Map(); // candidateId -> count
     let skipCount = 0;
 
-    for (const [, targetId] of gameVotes.entries()) {
+    for (const [voterId, targetId] of gameVotes.entries()) {
+      const roleInfo = game.roleAssignments?.get(voterId);
+      const voteWeight = roleInfo?.role === ROLES.MAYOR ? 2 : 1;
+
       if (targetId === SKIP_TARGET) {
-        skipCount++;
+        skipCount += voteWeight;
       } else {
         const count = tally.get(targetId) || 0;
-        tally.set(targetId, count + 1);
+        tally.set(targetId, count + voteWeight);
       }
     }
 
@@ -118,17 +121,28 @@ class VotingService {
       const secondHighest = candidateResults[1];
 
       if (highest.voteCount > 0) {
-        if (!secondHighest || highest.voteCount > secondHighest.voteCount) {
-          // Strictly highest unique candidate
+        if (skipCount > highest.voteCount) {
+          // More players voted to SKIP than the highest candidate
+          reason = `The village voted to SKIP execution (${skipCount} skip votes vs ${highest.voteCount} for ${highest.displayName}). No one is executed.`;
+        } else if (skipCount === highest.voteCount) {
+          // Tie between SKIP and the highest candidate
+          isTie = true;
+          reason = `A tie occurred between skipping and executing ${highest.displayName} (${highest.voteCount} votes each). No one is executed.`;
+        } else if (!secondHighest || highest.voteCount > secondHighest.voteCount) {
+          // Strictly highest unique candidate and strictly greater than skip votes
           eliminatedCandidate = highest;
-          reason = `${highest.displayName} received the highest unique vote count (${highest.voteCount} votes).`;
+          reason = `${highest.displayName} received the highest unique vote count (${highest.voteCount} votes vs ${skipCount} skip).`;
         } else {
           isTie = true;
           reason = `A tie occurred between candidates with ${highest.voteCount} votes each. No one is executed.`;
         }
       }
     } else {
-      reason = "No candidate votes were cast. No one is executed.";
+      if (skipCount > 0) {
+        reason = `The village voted to SKIP execution (${skipCount} skip votes). No one is executed.`;
+      } else {
+        reason = "No candidate votes were cast. No one is executed.";
+      }
     }
 
     // Check Troublemaker daytime victory if someone was eliminated

@@ -22,6 +22,11 @@ export const SFX_TYPES = Object.freeze({
   ACTION_SUBMIT: "action_submit",
   VOTE: "vote",
   BUTTON_CLICK: "button_click",
+  GUNSHOT: "gunshot",
+  RICOCHET: "ricochet",
+  MAGIC_SPELL: "magic_spell",
+  SHATTER: "shatter",
+  THUNDER: "thunder",
 });
 
 export const BGM_TRACKS = Object.freeze({
@@ -365,6 +370,21 @@ class AudioService {
         case SFX_TYPES.BUTTON_CLICK:
           this.synthButtonClick();
           break;
+        case SFX_TYPES.GUNSHOT:
+          this.synthGunshot();
+          break;
+        case SFX_TYPES.RICOCHET:
+          this.synthRicochet();
+          break;
+        case SFX_TYPES.MAGIC_SPELL:
+          this.synthMagicSpell();
+          break;
+        case SFX_TYPES.SHATTER:
+          this.synthShatter();
+          break;
+        case SFX_TYPES.THUNDER:
+          this.synthThunder();
+          break;
         default:
           this.synthButtonClick();
       }
@@ -527,6 +547,170 @@ class AudioService {
 
     // Click attack
     this.playNoiseTransient(now, 0.015, 1600, 0.35);
+  }
+
+  /**
+   * Hunter Gunshot: Explosive punch, transient noise crack, and deep bass kick.
+   */
+  synthGunshot() {
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    // Explosive low punch
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(32, now + 0.28);
+    gain.gain.setValueAtTime(0.85, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    if (this.reverbNode) {
+      gain.connect(this.reverbNode.input);
+    }
+    osc.start(now);
+    osc.stop(now + 0.35);
+
+    // Sharp gunpowder explosion burst
+    this.playNoiseTransient(now, 0.28, 2200, 0.75);
+  }
+
+  /**
+   * Silver Ricochet: High-frequency metallic ping and frequency bend.
+   */
+  synthRicochet() {
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(1400, now);
+    osc.frequency.exponentialRampToValueAtTime(3400, now + 0.06);
+    osc.frequency.exponentialRampToValueAtTime(750, now + 0.3);
+
+    gain.gain.setValueAtTime(0.5, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.32);
+  }
+
+  /**
+   * Magic Spell: Ethereal shimmering celestial chime arpeggio for Witch heal and Apprentice Seer.
+   */
+  synthMagicSpell() {
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    // Harmonic celestial frequencies: E5, G#5, B5, E6, G#6, B6
+    const freqs = [659.25, 830.61, 987.77, 1318.5, 1661.2, 1975.5];
+
+    freqs.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const startTime = now + idx * 0.055;
+      const duration = 0.9;
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, startTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.02, startTime + duration);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(0.35, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+
+      if (this.reverbNode) {
+        gain.connect(this.reverbNode.input);
+      }
+
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+    });
+
+    // High sparkle shimmer
+    this.playNoiseTransient(now, 0.35, 4500, 0.18);
+  }
+
+  /**
+   * Glass Shatter: Resonant mirror burst for Doppelganger inheritance.
+   */
+  synthShatter() {
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    // Metallic glass shards resonance
+    const glassTones = [2200, 2750, 3420, 4150, 5600];
+    glassTones.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const detune = (idx % 2 === 0 ? 1 : -1) * (15 + idx * 10);
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq + detune, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.7, now + 0.35);
+
+      gain.gain.setValueAtTime(0.4, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+
+      if (this.reverbNode) {
+        gain.connect(this.reverbNode.input);
+      }
+
+      osc.start(now);
+      osc.stop(now + 0.38);
+    });
+
+    // Glass impact crack transient
+    this.playNoiseTransient(now, 0.22, 3800, 0.7);
+  }
+
+  /**
+   * Ominous Thunder Crack: Sub-bass shock and rumbling decay for Cursed transformation.
+   */
+  synthThunder() {
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    // Low sub rumble oscillator
+    const subOsc = ctx.createOscillator();
+    const subGain = ctx.createGain();
+
+    subOsc.type = "sawtooth";
+    subOsc.frequency.setValueAtTime(95, now);
+    subOsc.frequency.exponentialRampToValueAtTime(28, now + 1.2);
+
+    subGain.gain.setValueAtTime(0.8, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+
+    subOsc.connect(subGain);
+    subGain.connect(this.sfxGain);
+
+    if (this.reverbNode) {
+      subGain.connect(this.reverbNode.input);
+    }
+
+    subOsc.start(now);
+    subOsc.stop(now + 1.4);
+
+    // Initial thunder crack noise
+    this.playNoiseTransient(now, 0.15, 800, 0.85);
+
+    // Secondary rolling rumble noise
+    setTimeout(() => {
+      if (this.ctx && this.ctx.state === "running") {
+        this.playNoiseTransient(this.ctx.currentTime, 0.65, 400, 0.45);
+      }
+    }, 120);
   }
 
   /**
